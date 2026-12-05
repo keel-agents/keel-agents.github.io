@@ -466,7 +466,9 @@
       "path": "docs export",
       "summary": "Write Keel's command reference, editor setup files and install paths as JSON.",
       "options": [
+        "--group",
         "--out",
+        "-g",
         "-o"
       ],
       "arguments": [],
