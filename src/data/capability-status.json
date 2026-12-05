@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "verified_at": "2026-10-13",
-  "commit": "cc42e0cd671c",
-  "tier": "hermetic",
+  "verified_at": "2026-12-05",
+  "commit": "0fac82a2f451",
+  "tier": "services",
   "capabilities": [
     {
       "id": "context-lifecycle",
@@ -73,6 +73,27 @@
           "surfaces": {
             "cli": "pass"
           }
+        },
+        {
+          "id": "context-intake",
+          "name": "Context intake and IDE targets",
+          "surfaces": {
+            "cli": "not-covered"
+          }
+        },
+        {
+          "id": "context-mcp-server",
+          "name": "Context MCP server for IDE agents",
+          "surfaces": {
+            "cli": "not-covered"
+          }
+        },
+        {
+          "id": "editor-setup",
+          "name": "Editor setup for VS Code and Antigravity",
+          "surfaces": {
+            "cli": "not-covered"
+          }
         }
       ]
     },
@@ -84,18 +105,18 @@
           "id": "kg-ingest",
           "name": "Knowledge graph ingest",
           "surfaces": {
-            "cli": "not-run",
+            "cli": "pass",
             "api": "pass",
-            "ui": "not-run"
+            "ui": "pass"
           }
         },
         {
           "id": "graphs",
           "name": "Knowledge and code graphs",
           "surfaces": {
-            "cli": "not-run",
+            "cli": "pass",
             "api": "not-covered",
-            "ui": "not-run"
+            "ui": "pass"
           }
         },
         {
@@ -131,7 +152,7 @@
           "surfaces": {
             "cli": "pass",
             "api": "pass",
-            "ui": "not-run"
+            "ui": "pass"
           }
         },
         {
@@ -248,29 +269,36 @@
           }
         },
         {
-          "id": "skill-trials",
-          "name": "Skill trials",
+          "id": "skill-checks",
+          "name": "Skill checks",
           "surfaces": {
             "cli": "pass",
-            "api": "pass",
-            "ui": "pass"
+            "api": "not-covered"
           }
         },
         {
           "id": "security-scan",
           "name": "Security scan",
           "surfaces": {
-            "cli": "not-run",
+            "cli": "pass",
             "api": "pass",
-            "ui": "pass"
+            "ui": "not-run"
+          }
+        },
+        {
+          "id": "skill-trials",
+          "name": "Skill trials",
+          "surfaces": {
+            "api": "not-run",
+            "ui": "not-run"
           }
         },
         {
           "id": "upstream-promotion",
           "name": "Upstream promotion",
           "surfaces": {
-            "cli": "pass",
-            "api": "pass"
+            "cli": "not-run",
+            "api": "not-run"
           }
         }
       ]
@@ -283,9 +311,9 @@
           "id": "server-lifecycle",
           "name": "Server lifecycle",
           "surfaces": {
-            "cli": "not-run",
+            "cli": "pass",
             "api": "pass",
-            "ui": "not-run"
+            "ui": "pass"
           }
         },
         {
@@ -455,6 +483,13 @@
             "cli": "pass",
             "api": "pass",
             "ui": "pass"
+          }
+        },
+        {
+          "id": "run-outcomes",
+          "name": "How each run ended",
+          "surfaces": {
+            "cli": "not-covered"
           }
         },
         {
