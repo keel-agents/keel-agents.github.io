@@ -64,8 +64,11 @@ export const PROSE: Record<string, Prose> = {
       "fan-out-review-queue": { detail: "One source change, planned across every domain that uses it, with the decisions it needs routed to each domain's recorded owner.", evidence: "agentic-cli/src/agentic_cli/commands/domain_onboarding.py" },
       "template-drift": { detail: "Tell a template change from a local edit, and upgrade generated files without losing either.", evidence: "agentic-cli/src/agentic_cli/meta_repo/template_drift.py" },
       "portable-context": { detail: "Render a domain's reviewed knowledge into a bundle an agent can take with it.", evidence: "agentic-cli/src/agentic_cli/context/portable.py" },
+      "context-intake": { detail: "Before an agent starts, turn a one-line request into a goal, acceptance criteria, constraints and scope, list what the agent would otherwise have to guess, and have a person confirm it. The confirmed brief is then written into AGENTS.md or Antigravity's rule files, where the IDE's agent reads it on its own.", evidence: "agentic-cli/src/agentic_cli/context/intake.py" },
+      "context-mcp-server": { detail: "Serve a domain's context to any IDE agent over MCP, so each read the agent makes is recorded under its own session, along with how the session ended.", evidence: "agentic-cli/src/agentic_cli/context/server.py" },
+      "editor-setup": { detail: "One command adds Keel to VS Code's or Antigravity's MCP settings. It changes only Keel's own entry, leaves the editor's other servers as they were, and takes the entry out again on request.", evidence: "agentic-cli/src/agentic_cli/context/editors.py" },
     },
-    cli: ["keel domain", "keel domain template", "keel context"],
+    cli: ["keel domain", "keel domain template", "keel context", "keel mcp serve", "keel mcp setup"],
     dashboard: ["Domain onboarding", "Snapshots"],
   },
   knowledge: {
@@ -110,6 +113,7 @@ export const PROSE: Record<string, Prose> = {
       "persona-skills": { detail: "Skills generated for developers, QA, business analysts and scrum masters from the domain's own context.", evidence: "agentic-cli/src/agentic_cli/persona_catalog.py" },
       "skill-policy": { detail: "Decide per persona which skills may be installed.", evidence: "agentic-cli/src/agentic_cli/meta_repo/skill_policy.py" },
       "skill-trials": { detail: "Check a skill's structure, scan it for security problems, test it against policy, and have it judged before it is published.", evidence: "dashboard/backend/src/services/skill_trial_service.py" },
+      "skill-checks": { detail: "Check that a skill file is complete and well formed, and measure how much it helps by running an agent on the same dataset with and without it.", evidence: "agentic-cli/src/agentic_cli/commands/eval.py" },
       "security-scan": { detail: "Flag skills that ask an agent to do something risky.", evidence: "agentic-cli/src/agentic_cli/skill_security.py" },
       "upstream-promotion": { detail: "Promote a skill a team improved back to the shared registry.", evidence: "agentic-cli/src/agentic_cli/skills_upstream.py" },
     },
@@ -177,6 +181,7 @@ export const PROSE: Record<string, Prose> = {
     features: {
       "context-trace": { detail: "A ledger of every read: source, operation, size, latency and outcome. Arguments are digested, never stored.", evidence: "agentic-cli/src/agentic_cli/tracing.py" },
       "payload-store": { detail: "Optionally keep what was read, masked and capped. Off until an operator turns it on.", evidence: "agentic-cli/src/agentic_cli/payload_store.py" },
+      "run-outcomes": { detail: "Record how each agent session ended (completed, partial, failed or abandoned) and the commit it produced, with an optional git hook that links the commit when the agent doesn't report it.", evidence: "agentic-cli/src/agentic_cli/tracing.py" },
       "tokens-and-cost": { detail: "Building context and serving it, counted separately, with measured and estimated counts kept apart, against your own rate card. An unpriced call is never counted as free.", evidence: "agentic-cli/src/agentic_cli/pricing.py" },
       evaluations: { detail: "Datasets, golden sets and metrics, including Ragas and model-as-judge, run against agents and compared.", evidence: "agentic-cli/src/agentic_cli/evaluation/frameworks/ragas_adapter.py" },
       "context-playground": { detail: "Try a question against a domain's context and see what would be retrieved.", evidence: "agentic-cli/src/agentic_cli/evaluation/playground.py" },
