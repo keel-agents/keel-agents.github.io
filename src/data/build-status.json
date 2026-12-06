@@ -10,9 +10,9 @@
       "build": "pass",
       "checks": "pass",
       "ui": "pass",
-      "cold_start_ms": 684,
+      "cold_start_ms": 772,
       "navigation_p50_ms": 2,
-      "slowest_page_ms": 242
+      "slowest_page_ms": 105
     },
     {
       "id": "windows",
@@ -20,9 +20,9 @@
       "build": "pass",
       "checks": "pass",
       "ui": "pass",
-      "cold_start_ms": 1535,
-      "navigation_p50_ms": 3,
-      "slowest_page_ms": 1293
+      "cold_start_ms": 1495,
+      "navigation_p50_ms": 4,
+      "slowest_page_ms": 1355
     }
   ]
 }
