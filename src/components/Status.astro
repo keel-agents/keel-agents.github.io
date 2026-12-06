@@ -4,7 +4,9 @@ import { NEXT_RELEASE } from "../data/docs";
 interface Props {
   /** "available": usable in Keel today. "planned": being built, named release. */
   status: "available" | "planned";
+  /** The release a planned item is promised for, when not the next one. */
+  release?: string;
 }
-const { status } = Astro.props;
+const { status, release = NEXT_RELEASE } = Astro.props;
 ---
-<span class={`badge ${status}`}>{status === "available" ? "In Keel today" : `Planned for ${NEXT_RELEASE}`}</span>
+<span class={`badge ${status}`}>{status === "available" ? "In Keel today" : `Planned for ${release}`}</span>

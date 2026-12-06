@@ -1,0 +1,149 @@
+---
+/*
+ * Checked against keel-agents/core branch claude/mcp-launcher (Dec 6):
+ * agentic-cli/src/agentic_cli/mcp/launcher.py (CATALOG, resolve_secret, find_session, Recorder),
+ * mcp_tool_client.py (open_session, connector_target, transport_of), tracing.py,
+ * commands/mcp.py and agentic-cli/docs/MCP_MANAGEMENT.md; keel-agents/mcp-catalog branch
+ * claude/mcp-local-bind (docker-compose.yml, server hosts); keel-agents/dashboard branch
+ * claude/mcp-launcher (mcp_service.get_connector_runners, ConnectorsPanel).
+ * The beta-2 sections describe those branches; update them if review changes the code.
+ * The diagram is src/components/diagrams/Connectors.astro and carries the same list.
+ */
+import Docs from "../../layouts/Docs.astro";
+import Status from "../../components/Status.astro";
+import Connectors from "../../components/diagrams/Connectors.astro";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+const connectors = [
+  ["github", "GitHub repositories, pull requests and issues"],
+  ["gitlab", "GitLab projects and merge requests"],
+  ["bitbucket", "Bitbucket repositories and pull requests"],
+  ["jira", "Jira issues and boards"],
+  ["confluence", "Confluence pages"],
+  ["glean", "Glean search"],
+  ["kg", "Keel's knowledge graph, which needs Neo4j and LightRAG running"],
+];
+const rowFields = [
+  ["Source and operation", "mcp, and the connector and tool, such as github/get_pull_request"],
+  ["Arguments", "a digest of them, not the values"],
+  ["Size and time", "bytes returned, tokens where known, and how long the call took"],
+  ["Outcome", "resolved, or the kind of error"],
+  ["Kind", "read-only or changes something, when the connector says so"],
+  ["Route", "how the call travelled: local process, Docker stack or your URL"],
+  ["Caller", "the editor or the Keel part that made the call, and the session it belongs to"],
+];
+---
+<Docs slug="mcp" title="MCP connectors" description="How Keel reaches GitHub, Jira and the rest over MCP, where Docker fits, and how every call is recorded.">
+  <p class="lede">
+    Keel reaches the tools your team already uses, such as GitHub, Jira and Confluence, through MCP connectors.
+    The aim for beta-2 is simple: no Docker unless you want it, no tokens in editor files, and one row in the
+    read record for every connector call, whoever made it.
+  </p>
+
+  <Connectors />
+
+  <h2 id="today">How it works in beta-1</h2>
+  <div class="status-line"><Status status="available" /></div>
+  <ul>
+    <li><strong>The context server needs nothing extra.</strong> <code>keel mcp serve</code> runs as a local process your editor starts, and records every read. See <a href={`${base}docs/architecture/`}>Architecture</a>.</li>
+    <li><strong>Connectors run from one Docker Compose stack.</strong> Each listens on its own port and speaks HTTP with server-sent events.</li>
+    <li><strong>Only some calls are recorded.</strong> Calls the Keel app and CLI make through their client are recorded. Calls an editor's agent makes straight to a connector are not, because they never pass through Keel.</li>
+  </ul>
+
+  <h2 id="launcher">Connectors without Docker</h2>
+  <div class="status-line"><Status status="planned" release="beta-2" /></div>
+  <p>
+    <code>keel mcp run github</code> starts a connector as a local process and speaks to the editor over standard
+    input and output, the way editors start local tools. Keel sits in the middle, so it sees each tool call and
+    records it. When the editor closes, the connector stops with it.
+  </p>
+  <p>The connectors it can start:</p>
+  <ul>
+    {connectors.map(([name, what]) => <li><code>{name}</code>: {what}</li>)}
+  </ul>
+  <p>
+    To add one to your editor, run <code>keel mcp setup</code> with <code>--connector github</code>, once per
+    connector. It writes an entry that calls the launcher, and nothing else.
+  </p>
+
+  <h2 id="tokens">Where tokens come from</h2>
+  <div class="status-line"><Status status="planned" release="beta-2" /></div>
+  <p>
+    The launcher looks for a connector's token in this order, and stops at the first it finds:
+  </p>
+  <ol>
+    <li>The environment the editor started it with.</li>
+    <li>Keel's own settings file, written when you set Keel up.</li>
+    <li>Your computer's keychain, under the service name <code>keel</code>.</li>
+  </ol>
+  <p>
+    Your editor's configuration never holds a token, not even a reference to one. When an older Keel already
+    wrote one there, <code>keel mcp sync</code> replaces it with a reference to the environment, and holds back any
+    value it can't move safely.
+  </p>
+
+  <h2 id="record">What a connector call records</h2>
+  <div class="status-line"><Status status="planned" release="beta-2" /></div>
+  <p>
+    Each call writes one row to the same read record as the context server, so a session shows the files an
+    agent read and the connector calls it made side by side.
+  </p>
+  <ul>
+    {rowFields.map(([field, what]) => <li><strong>{field}:</strong> {what}</li>)}
+  </ul>
+  <p>
+    The text a connector returned is kept only when the payload store is switched on, as for any other read.
+    More in <a href={`${base}docs/read-record/`}>The read record</a>.
+  </p>
+  <p>
+    A call is filed under the session open for the same folder. When two sessions are open there, the one the
+    same editor started wins. If neither settles it, the row is kept unattributed rather than guessed. Setting
+    <code>KEEL_SESSION_ID</code> files every call under that session.
+  </p>
+
+  <h2 id="client">Keel's own calls and generated agents</h2>
+  <div class="status-line"><Status status="planned" release="beta-2" /></div>
+  <p>
+    The Keel app, the CLI and the agents Keel generates all use one shared client, so their calls land in the
+    record the same way an editor's do. For each connector it picks the first route that works:
+  </p>
+  <ol>
+    <li>An address you set for that connector, such as a server your team runs.</li>
+    <li>A local process through the launcher, when the connector is installed and has a token.</li>
+    <li>The Docker stack's address.</li>
+  </ol>
+  <p>
+    A generated agent tries the launcher first. Set <code>KEEL_MCP_RUNNER</code> to <code>keel</code> to require it,
+    or to <code>url</code> to always use an address. The Keel app's MCP page shows which route each connector
+    takes, and shows the Docker stack only when a connector is set to use it.
+  </p>
+
+  <h2 id="docker">Where Docker still fits</h2>
+  <div class="status-line"><Status status="planned" release="beta-2" /></div>
+  <ul>
+    <li><strong>The knowledge graph.</strong> Neo4j and LightRAG run as containers, so the <code>kg</code> connector needs them up.</li>
+    <li><strong>By choice.</strong> A team that prefers containers can keep the Compose stack, and Keel uses it.</li>
+    <li><strong>Only on this computer.</strong> The stack publishes its ports on <code>127.0.0.1</code>, and each server checks that requests are addressed to this computer, so nothing on your network can reach a connector holding your tokens. Opening it wider is a deliberate setting, not a default.</li>
+  </ul>
+
+  <h2 id="standards">The standards it follows</h2>
+  <ul>
+    <li><strong>Local connectors speak over standard input and output.</strong> This is how MCP expects an editor to start a local tool.</li>
+    <li><strong>Remote connectors speak Streamable HTTP.</strong> Keel's client uses it for any address you give it.</li>
+    <li><strong>Server-sent events are kept only for older servers.</strong> The MCP specification has replaced that transport, so new setups don't use it.</li>
+  </ul>
+
+  <h2 id="limits">Known gaps</h2>
+  <ul>
+    <li><strong>Kind is often unknown.</strong> A call is marked read-only or changing only when the connector declares it, and the bundled connectors don't yet.</li>
+    <li><strong>Server versions are rough.</strong> The bundled connectors report the version of the MCP library they're built on, not their own.</li>
+  </ul>
+
+  <h2 id="later">Later</h2>
+  <p>
+    With no date yet: a manifest for each connector so registries can list it, remote connectors that sign in
+    through your browser, importing connectors from public MCP registries, and sending the record to an
+    OpenTelemetry collector.
+  </p>
+</Docs>
