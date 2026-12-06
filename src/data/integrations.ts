@@ -13,7 +13,16 @@ export type Status = "available" | "planned";
 export interface Integration {
   name: string;
   status: Status;
+  /**
+   * Where it stands in the first release (beta-1), when that differs from
+   * plain "available": "tested" is what testers are asked to use, "off" ships
+   * switched off until an admin turns it on (core admin/features.py).
+   */
+  beta?: "tested" | "off";
 }
+
+/** The editors the first release is set up and tested for. */
+export const FIRST_RELEASE_EDITORS = ["VS Code with Copilot", "Google Antigravity"];
 
 export interface Group {
   title: string;
@@ -44,8 +53,11 @@ export const GROUPS: Group[] = [
     title: "Coding agents and IDEs",
     blurb: "What does the work, launched through one governed seam.",
     items: [
-      { name: "Devin (cloud and CLI)", status: "available" },
-      { name: "VS Code with Copilot", status: "available" },
+      { name: "VS Code with Copilot", status: "available", beta: "tested" },
+      // Briefs as .agents/rules/ and `keel mcp setup antigravity`: core context/targets.py, context/editors.py.
+      { name: "Google Antigravity", status: "available", beta: "tested" },
+      // Engine builds go through build_sessions, switched off by default.
+      { name: "Devin (cloud and CLI)", status: "available", beta: "off" },
       { name: "Cursor", status: "available" },
       { name: "Windsurf", status: "available" },
       { name: "Claude Code", status: "planned" },

@@ -1,6 +1,7 @@
 ---
 import Base from "./Base.astro";
 import { DOCS } from "../data/docs";
+import Feedback from "../components/Feedback.astro";
 
 interface Props {
   title: string;
@@ -28,6 +29,7 @@ const next = i >= 0 && i < DOCS.length - 1 ? DOCS[i + 1] : null;
     <article class="docs-body prose">
       <h1>{title}</h1>
       <slot />
+      <Feedback />
       <nav class="docs-pager" aria-label="Next and previous">
         {prev ? <a href={href(prev.slug)}>← {prev.title}</a> : <span />}
         {next ? <a href={href(next.slug)}>{next.title} →</a> : <span />}

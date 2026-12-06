@@ -4,6 +4,9 @@ import { USE_CASES } from "../data/useCases";
 import { capabilityById } from "../data/capabilities";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+// A use case lists the capability it is built on first. When that one is switched
+// off as a whole, the use case can't be followed on a fresh install.
+const needsOff = (ids: string[]) => Boolean(capabilityById(ids[0])?.offByDefault);
 ---
 <Base title="Use cases" description="How teams use Keel: coding agents on real codebases, onboarding, keeping instructions true, audits, skill roll-outs, internal agents, PR review and more.">
   <section class="hero">
@@ -13,6 +16,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       <p class="lede">
         Each one is built from <a href={`${base}capabilities/`}>capabilities</a> that ship today.
       </p>
+      <p class="muted small">
+        The first release is about context. A use case marked <span class="badge off">Off in beta-1</span> needs
+        parts of Keel that are in the app but switched off until an admin turns them on.
+      </p>
     </div>
   </section>
 
@@ -21,6 +28,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
       {USE_CASES.map((u) => (
         <article class="card" id={u.id} aria-labelledby={`${u.id}-title`}>
           <span class="eyebrow small">{u.who}</span>
+          {needsOff(u.capabilities) && <span class="badge off" data-off-use-case={u.id}>Off in beta-1</span>}
           <h2 class="h3" id={`${u.id}-title`}>{u.title}</h2>
           <p class="muted">{u.problem}</p>
           <ol class="small">

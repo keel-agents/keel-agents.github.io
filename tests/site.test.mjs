@@ -31,6 +31,7 @@ const closed = build({});
 const open = build({ PUBLIC_WAITLIST_ENDPOINT: "https://forms.example.test/f/abc", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
 const halfOpen = build({ PUBLIC_WAITLIST_ENDPOINT: "https://forms.example.test/f/abc" });
 const customDomain = build({ SITE_URL: "https://keel.example.test" });
+const feedbackOnly = build({ PUBLIC_FEEDBACK_EMAIL: "beta@example.test" });
 const projectSite = build({ BASE_PATH: "/keelyard-web" });
 
 test("every internal link resolves on the organisation site, at the root", () => {
@@ -370,4 +371,68 @@ test("editor setup shows the entry keel mcp setup writes", () => {
   assert.ok(editors.includes(vscode.user_file));
   assert.ok(editors.includes(KEEL_DOCS.engine.mac));
   for (const arg of vscode.entry.args) assert.ok(editors.includes(`&quot;${arg}&quot;`) || editors.includes(`"${arg}"`), arg);
+});
+
+test("testers always have a way to send feedback, and it is never a link to another site", () => {
+  // Nothing configured: every docs page tells testers to reply to their invitation.
+  for (const file of DOC_FILES) {
+    const html = read(closed, file);
+    assert.match(html, /data-feedback/, file);
+    assert.match(html, /Reply to your invitation email/, file);
+  }
+  assert.ok(!read(closed, "index.html").includes(">Feedback</a>"), "footer link with no address");
+  // FAQ no longer sends people to a waitlist that isn't open.
+  assert.ok(!/is the way to reach us/.test(read(closed, "docs/faq/index.html")));
+  // A feedback address on its own: footer and docs use it, and the waitlist stays closed.
+  for (const file of ["index.html", "docs/troubleshooting/index.html"]) {
+    assert.match(read(feedbackOnly, file), /href="mailto:beta@example\.test\?subject=/, file);
+  }
+  assert.ok(!read(feedbackOnly, "index.html").includes("<form"));
+  assert.match(read(feedbackOnly, "privacy/index.html"), /collects no personal data/);
+  // With only the contact address, feedback falls back to it.
+  assert.match(read(open, "docs/install/index.html"), /href="mailto:hello@example\.test\?subject=/);
+  assert.deepEqual(checkSite(feedbackOnly, { base: "/", site: "https://keel-agents.github.io", allowHrefPrefixes: ALLOW }), []);
+});
+
+const { OFF_BY_DEFAULT } = await import("../src/data/capabilities.ts");
+
+test("features switched off on a fresh install are marked, on every page that shows them", () => {
+  const caps = read(closed, "capabilities/index.html");
+  for (const c of CAPABILITIES) {
+    for (const f of c.features) assert.equal(caps.includes(`data-off="${f.id}"`), OFF_BY_DEFAULT.has(f.id), `${c.id}/${f.id}`);
+  }
+  // The first release's own features are never marked off.
+  for (const id of ["context-intake", "context-mcp-server", "editor-setup", "context-trace", "skills-registry"]) {
+    assert.ok(!OFF_BY_DEFAULT.has(id), id);
+  }
+  for (const id of ["agent-builder", "watchers", "requirements"]) {
+    assert.match(caps, new RegExp(`data-off-capability="${id}"`), id);
+  }
+  assert.ok(!caps.includes('data-off-capability="context-lifecycle"'));
+  assert.match(caps, /id="off-by-default"/);
+  const uses = read(closed, "use-cases/index.html");
+  for (const u of USE_CASES) {
+    const off = Boolean(CAPABILITIES.find((c) => c.id === u.capabilities[0])?.offByDefault);
+    assert.equal(uses.includes(`data-off-use-case="${u.id}"`), off, u.id);
+  }
+  assert.match(read(closed, "index.html"), /Off in beta-1/);
+});
+
+test("a feature marked off that the catalog doesn't have stops the build", () => {
+  assert.throws(() => merge(STATUS, PROSE, new Set(["teleport"])), /teleport is marked off by default but is not in the catalog/);
+});
+
+test("the integrations list names the first release's editors and what is switched off", () => {
+  const html = read(closed, "index.html");
+  const chip = (name) => html.match(new RegExp(`<li class="chip"[^>]*>\\s*${name.replace(/[()]/g, "\\$&")}\\s*<span class="badge (\\w+)"[^>]*>[^<]*</span>\\s*(<span[^>]*data-beta="(\\w+)")?`));
+  for (const name of ["VS Code with Copilot", "Google Antigravity"]) {
+    const m = chip(name);
+    assert.ok(m, name);
+    assert.equal(m[1], "available", name);
+    assert.equal(m[3], "tested", name);
+  }
+  const devin = chip("Devin (cloud and CLI)");
+  assert.ok(devin);
+  assert.equal(devin[3], "off");
+  assert.match(html, /id="first-release-editors"/);
 });
