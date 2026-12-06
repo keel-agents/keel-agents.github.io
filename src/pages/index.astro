@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Waitlist from "../components/Waitlist.astro";
-import { GROUPS } from "../data/integrations";
+import { GROUPS, FIRST_RELEASE_EDITORS } from "../data/integrations";
 import { CAPABILITIES } from "../data/capabilities";
 import { USE_CASES } from "../data/useCases";
 import { PREREQUISITES } from "../data/releases";
@@ -32,7 +32,7 @@ const steps = [
 
 const faqs = [
   { q: "Is Keel available today?", a: "Keel is in early access. The waitlist is how we'll invite teams to the first public release." },
-  { q: "Which agents and tools does it work with?", a: "The list above shows what Keel connects to today and what's on the roadmap. We only mark something available when you could use it now." },
+  { q: "Which agents and tools does it work with?", a: "The first release is set up and tested for VS Code with Copilot and Google Antigravity. The list above shows everything Keel connects to today and what's on the roadmap. We only mark something available when you could use it now." },
   { q: "Where does my code go?", a: "Nowhere new. Keel runs on your machine or your own servers and reads from the systems you connect. Model calls go to the provider you configure, with your own key, or to a model running locally." },
   { q: "Is it open source?", a: "Keel's core is open source under the Apache 2.0 licence." },
   { q: "What will it cost?", a: "We're working out pricing with design partners and won't publish numbers until we've tested them." },
@@ -87,11 +87,16 @@ const faqs = [
     <div class="wrap">
       <h2 id="cap-title">Everything around the agent</h2>
       <p class="lede">Context is where Keel starts. It also builds agents, manages skills and MCP servers, and measures what all of it costs.</p>
+      <p class="muted small">
+        The first release is about context. Parts marked <span class="badge off">Off in beta-1</span> are in the
+        app but switched off until an admin turns them on.
+      </p>
       <div class="grid three" style="margin-top:2rem">
         {CAPABILITIES.map((c) => (
           <a class="card link-card" href={`${base}capabilities/#${c.id}`}>
             <h3>{c.name}</h3>
             <p class="muted small">{c.tagline}</p>
+            {c.offByDefault && <p class="small" style="margin:0"><span class="badge off">Off in beta-1</span></p>}
           </a>
         ))}
       </div>
@@ -148,6 +153,12 @@ const faqs = [
         <span class="badge available">Available</span> in Keel today ·
         <span class="badge planned">Planned</span> on the roadmap, not yet shipped
       </p>
+      <p class="muted small" id="first-release-editors">
+        The first release is set up and tested for {FIRST_RELEASE_EDITORS.join(" and ")}, marked
+        <span class="badge available">Beta-1</span>. Other available tools work with Keel but aren't part of beta
+        testing, and those marked <span class="badge off">Off in beta-1</span> are switched off until an admin turns
+        them on.
+      </p>
       <div class="grid two" style="margin-top:2rem">
         {GROUPS.map((g) => (
           <div class="group">
@@ -158,6 +169,8 @@ const faqs = [
                 <li class="chip">
                   {i.name}
                   <span class={`badge ${i.status}`}>{i.status === "available" ? "Available" : "Planned"}</span>
+                  {i.beta === "tested" && <span class="badge available" data-beta="tested">Beta-1</span>}
+                  {i.beta === "off" && <span class="badge off" data-beta="off">Off in beta-1</span>}
                 </li>
               ))}
             </ul>

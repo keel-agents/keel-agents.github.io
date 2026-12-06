@@ -1,0 +1,20 @@
+---
+import { FEEDBACK_EMAIL } from "../data/site";
+
+interface Props {
+  /** Lead-in, e.g. "Testing the beta?" */
+  lead?: string;
+}
+const { lead = "Testing the beta?" } = Astro.props;
+const subject = encodeURIComponent("Keel beta feedback");
+---
+<p class="notice small" data-feedback>
+  <strong>{lead}</strong>{" "}
+  {FEEDBACK_EMAIL ? (
+    <>Send feedback or report a problem to <a href={`mailto:${FEEDBACK_EMAIL}?subject=${subject}`}>{FEEDBACK_EMAIL}</a>.
+    For a problem, include what you did, what happened, and the backend log from <strong>Help, Open backend logs</strong>.</>
+  ) : (
+    <>Reply to your invitation email to send feedback or report a problem. For a problem, include what you did,
+    what happened, and the backend log from <strong>Help, Open backend logs</strong>.</>
+  )}
+</p>

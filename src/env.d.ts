@@ -8,4 +8,6 @@ interface ImportMeta {
 interface ImportMetaEnv {
   /** Where people can ask about or remove their data. Required for the form to open. */
   readonly PUBLIC_CONTACT_EMAIL?: string;
+  /** Where beta testers send feedback. Falls back to PUBLIC_CONTACT_EMAIL. */
+  readonly PUBLIC_FEEDBACK_EMAIL?: string;
 }

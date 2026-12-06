@@ -44,6 +44,7 @@ Optional **variables** (Settings → Secrets and variables → Actions → Varia
 |---|---|
 | `WAITLIST_ENDPOINT` | Where the waitlist form posts (any service that accepts a plain HTML form POST). |
 | `CONTACT_EMAIL` | Address for data requests, shown on the privacy page. |
+| `FEEDBACK_EMAIL` | Where beta testers send feedback and bugs: the footer link and the note on every docs page. Falls back to `CONTACT_EMAIL`; with neither, the docs tell testers to reply to their invitation email. |
 | `SITE_URL` | Only for a custom domain: `https://your.domain`. |
 | `BASE_PATH` | Only if the repository is not named `keel-agents.github.io`: `/<repo-name>`. |
 

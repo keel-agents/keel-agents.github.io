@@ -1,7 +1,8 @@
 /**
  * Problems Keel solves, told from the side of the person who has them.
  *
- * Each use case lists the capabilities it draws on (ids from capabilities.ts);
+ * Each use case lists the capabilities it draws on (ids from capabilities.ts),
+ * the one it is built on first: the page marks it off in beta-1 when that one is;
  * the tests fail if one names a capability that doesn't exist. Steps describe
  * only what Keel does today: a use case that needs a planned integration
  * doesn't belong here until it ships.

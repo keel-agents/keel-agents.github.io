@@ -61,7 +61,12 @@ const faqs: { id: string; q: string; a: string }[] = [
   {
     id: "beta",
     q: "How do I get into the beta?",
-    a: "The private beta is invitation only. Join the waitlist and we'll be in touch when places open up.",
+    a: "The private beta is invitation only, and invitations go out by email. Once the waitlist opens, joining it is how to ask for a place.",
+  },
+  {
+    id: "feedback",
+    q: "I'm testing the beta. Where do I send feedback or a bug?",
+    a: "See the note at the end of this page. For a bug, say what you did and what happened, and attach the backend log from Help, Open backend logs.",
   },
 ];
 ---
@@ -74,6 +79,6 @@ const faqs: { id: string; q: string; a: string }[] = [
   ))}
   <p style="margin-top:2rem">
     Something not covered here? <a href={`${base}docs/troubleshooting/`}>Troubleshooting</a> covers the common
-    problems, and the <a href={`${base}#waitlist`}>waitlist</a> is the way to reach us for now.
+    problems.
   </p>
 </Docs>

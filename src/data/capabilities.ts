@@ -29,6 +29,8 @@ export interface Feature {
   surfaces: Partial<Record<Surface, SurfaceStatus>>;
   /** Every surface it claims ran and passed. Never true for a feature claiming none. */
   verified: boolean;
+  /** In the app but switched off on a fresh install until an admin turns it on. */
+  offByDefault: boolean;
 }
 
 export interface Capability {
@@ -40,6 +42,8 @@ export interface Capability {
   /** Where a user meets it: CLI command groups and dashboard pages. */
   cli: string[];
   dashboard: string[];
+  /** Every feature is switched off on a fresh install. */
+  offByDefault: boolean;
 }
 
 export interface Prose {
@@ -220,6 +224,34 @@ export const PROSE: Record<string, Prose> = {
 };
 
 /** When, and against which keelyard commit, the status below was established. */
+/**
+ * Features that ship switched off on a fresh install, until an admin turns them
+ * on (in the app, or with `keel admin features`). The first release is about
+ * context; these are real, but not what testers are asked to try.
+ *
+ * Checked against core's agentic-cli/src/agentic_cli/admin/features.py at
+ * b6c3cbb: the core features (context builder, context manager, skill manager)
+ * are always on; agent_builder (agent, agent-template, agent-tool, retriever,
+ * watchers, deployments), requirements, build_sessions (devin, snapshots),
+ * evaluation (keel eval, including the playground and session feed) and chat
+ * default to off. Each id here is a catalog feature id; an unknown one fails
+ * the build, like a missing sentence.
+ */
+export const OFF_BY_DEFAULT: ReadonlySet<string> = new Set([
+  // knowledge
+  "retrievers", "devin-knowledge",
+  // agent-builder
+  "templates", "tool-library", "project-canvas", "run-and-test", "deployments",
+  // build
+  "build-sessions", "snapshots",
+  // watchers
+  "watcher-bindings", "pr-review-trigger", "drift-trigger",
+  // evaluation
+  "evaluations", "context-playground", "session-feed",
+  // requirements
+  "ideate", "push-to-jira", "tasks",
+]);
+
 export const VERIFICATION = { date: STATUS.verified_at, commit: STATUS.commit, tier: STATUS.tier };
 
 /** The shape keelyard's site_status.py writes. */
@@ -232,7 +264,7 @@ export interface StatusFile {
 }
 
 /** The catalog's capabilities and features, in its order, with this file's words. Throws on any disagreement. */
-export function merge(status: StatusFile, prose: Record<string, Prose>): Capability[] {
+export function merge(status: StatusFile, prose: Record<string, Prose>, off: ReadonlySet<string> = OFF_BY_DEFAULT): Capability[] {
   const problems: string[] = [];
   const caps: Capability[] = [];
   for (const c of status.capabilities) {
@@ -253,12 +285,16 @@ export function merge(status: StatusFile, prose: Record<string, Prose>): Capabil
       }
       const surfaces = f.surfaces as Partial<Record<Surface, SurfaceStatus>>;
       const statuses = Object.values(surfaces);
-      features.push({ id: f.id, name: f.name, ...said, surfaces, verified: statuses.length > 0 && statuses.every((s) => s === "pass") });
+      features.push({ id: f.id, name: f.name, ...said, surfaces, verified: statuses.length > 0 && statuses.every((s) => s === "pass"), offByDefault: off.has(f.id) });
     }
-    caps.push({ id: c.id, name: c.name, tagline: words.tagline, summary: words.summary, cli: words.cli, dashboard: words.dashboard, features });
+    caps.push({ id: c.id, name: c.name, tagline: words.tagline, summary: words.summary, cli: words.cli, dashboard: words.dashboard, features,
+      offByDefault: features.length > 0 && features.every((x) => x.offByDefault) });
   }
   for (const id of Object.keys(prose)) {
     if (!status.capabilities.some((c) => c.id === id)) problems.push(`capability ${id} has prose but is not in the catalog`);
+  }
+  for (const id of off) {
+    if (!status.capabilities.some((c) => c.features.some((f) => f.id === id))) problems.push(`${id} is marked off by default but is not in the catalog`);
   }
   if (problems.length) throw new Error(`capabilities.ts and capability-status.json disagree:\n  ${problems.join("\n  ")}`);
   return caps;

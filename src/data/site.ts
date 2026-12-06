@@ -6,3 +6,11 @@
 export const WAITLIST_ENDPOINT = (import.meta.env.PUBLIC_WAITLIST_ENDPOINT ?? "").trim();
 export const CONTACT_EMAIL = (import.meta.env.PUBLIC_CONTACT_EMAIL ?? "").trim();
 export const WAITLIST_OPEN = WAITLIST_ENDPOINT !== "" && CONTACT_EMAIL !== "";
+
+/**
+ * Where beta testers send feedback and bug reports. FEEDBACK_EMAIL if set,
+ * otherwise the data-requests address. With neither, pages tell testers to
+ * reply to their invitation email, which is how the private beta reaches them.
+ * A mailto link, so the site still loads nothing from anywhere else.
+ */
+export const FEEDBACK_EMAIL = (import.meta.env.PUBLIC_FEEDBACK_EMAIL ?? "").trim() || CONTACT_EMAIL;
