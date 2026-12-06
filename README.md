@@ -68,6 +68,9 @@ statements stay true either way.
   build (`desktop/scripts/site-build-status.mjs`) and arrives as a pull request titled "Build status from keelyard".
   Don't edit it by hand. The Releases page's plan and first-release scope are words in `src/data/releases.ts`,
   under the same "Available only if usable today" rule as integrations.
+- **Beta builds are listed on the Releases page** from `src/data/beta.ts`, in words from keel-agents/dashboard's
+  `CHANGELOG.md`. A build shows as out only once `downloads.json` carries its tag. The site itself isn't
+  versioned: it deploys from `main`.
 - **No prices** until they've been tested with design partners.
 - **No third-party scripts, fonts, trackers or images.** The privacy page promises it, and a test enforces it.
 - **No customer or employer names** in copy without written permission.

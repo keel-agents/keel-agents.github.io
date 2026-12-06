@@ -276,6 +276,21 @@ test("the releases page lists prerequisites and install notes for each platform"
   assert.match(home, /href="\/releases\/#install"/);
 });
 
+test("the releases page has a section for beta testers, and links no installer from it", () => {
+  const html = read(closed, "releases/index.html");
+  assert.match(html, /<section[^>]+id="beta"/);
+  const downloads = JSON.parse(fs.readFileSync(path.join(root, "src/data/downloads.json"), "utf8"));
+  const betas = [...html.matchAll(/data-beta="([^"]+)" data-state="(out|coming)"/g)];
+  assert.ok(betas.length >= 1, "no beta build listed");
+  for (const [, version, state] of betas) {
+    assert.match(version, /^\d+\.\d+\.\d+-beta\.\d+$/, version);
+    assert.equal(state, downloads.tag === `v${version}` ? "out" : "coming", version);
+  }
+  // The install guide links the installers; this page only points there.
+  assert.ok(!/href="[^"]*\.(dmg|exe)"/.test(html));
+  assert.match(html, /keel --version/);
+});
+
 test("every docs page is built, and is linked from the docs menu and the main navigation", () => {
   for (const file of DOC_FILES) assert.ok(fs.existsSync(path.join(closed, file)), file);
   for (const file of ["index.html", "privacy/index.html", "404.html", ...DOC_FILES]) {
