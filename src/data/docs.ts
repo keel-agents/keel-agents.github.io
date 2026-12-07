@@ -24,6 +24,7 @@ export const DOCS: DocPage[] = [
   { slug: "getting-started", title: "Getting started", summary: "From a task to a confirmed brief to an agent working in your editor." },
   { slug: "read-record", title: "The read record", summary: "What Keel records about each read, where it lives, and how to see it." },
   { slug: "architecture", title: "Architecture", summary: "How the pieces fit: the engine, the recording seam, the ledger and the editors." },
+  { slug: "mcp", title: "MCP connectors", summary: "How Keel reaches GitHub, Jira and the rest over MCP, where Docker fits, and how every call is recorded." },
   { slug: "troubleshooting", title: "Troubleshooting", summary: "Fixes for the problems people meet first." },
   { slug: "faq", title: "FAQ", summary: "Short answers to the common questions." },
 ];
