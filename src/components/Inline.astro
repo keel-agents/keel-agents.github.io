@@ -1,0 +1,8 @@
+---
+/** Text with `backticks` shown as code, for words kept in data files. */
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split(/`([^`]+)`/);
+---
+{parts.map((part, i) => (i % 2 ? <code>{part}</code> : part))}
