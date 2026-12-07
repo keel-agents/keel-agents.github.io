@@ -4,6 +4,7 @@ import { BUILD, FIRST_RELEASE, INSTALL_NOTES, PHASES, PREREQUISITES } from "../d
 import { DOWNLOADS } from "../data/downloads";
 import { BETA_RELEASES, betaState } from "../data/beta";
 import Feedback from "../components/Feedback.astro";
+import Inline from "../components/Inline.astro";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
@@ -43,15 +44,38 @@ const ms = (n: number | null) => (n == null ? "–" : n >= 1000 ? `${(n / 1000).
                 ? <a href={`${base}docs/install/#get`}>Download it from the install guide</a>
                 : <span class="muted small">{r.expected}</span>}
             </p>
-            <p>{r.summary}</p>
+            {r.summary.map((line) => <p>{line}</p>)}
             <div class="grid two">
               <div>
                 <h4>What's in it</h4>
-                <ul class="small">{r.whatsIn.map((item) => <li>{item}</li>)}</ul>
+                <ul class="small">{r.whatsIn.map((item) => <li><strong>{item.name}:</strong> <Inline text={item.detail} /></li>)}</ul>
               </div>
               <div>
-                <h4>Known limits</h4>
-                <ul class="small">{r.knownLimits.map((item) => <li>{item}</li>)}</ul>
+                <h4>Not in this beta</h4>
+                <ul class="small">{r.notIn.map((item) => <li><strong>{item.name}:</strong> <Inline text={item.detail} /></li>)}</ul>
+                <h4>Known issues</h4>
+                <ul class="small">{r.knownIssues.map((item) => <li><strong>{item.name}:</strong> <Inline text={item.detail} /></li>)}</ul>
+              </div>
+            </div>
+            <div class="grid two">
+              <div>
+                <h4>Install</h4>
+                <p class="small">
+                  The app carries its own backend, so you need no Python, Node or Docker. Check
+                  <a href="#prerequisites">before you install</a>, then follow <a href="#install">installing</a> for
+                  macOS or Windows. After installing:
+                </p>
+                <ol class="small">{r.firstRun.map((step) => <li><Inline text={step} /></li>)}</ol>
+                <p class="small">
+                  The <a href={`${base}docs/getting-started/`}>getting started guide</a> walks through a first task in
+                  about ten minutes.
+                </p>
+              </div>
+              <div>
+                <h4>Free and paid</h4>
+                <p class="small">{r.freeAndPaid}</p>
+                <h4>Feedback</h4>
+                <p class="small">{r.feedbackAsk}</p>
               </div>
             </div>
           </article>

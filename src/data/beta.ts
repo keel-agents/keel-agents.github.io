@@ -14,33 +14,69 @@
  */
 import { DOWNLOADS } from "./downloads";
 
+/** One line of a release's notes: a short bold name, then the detail. Text in `backticks` shows as code. */
+export interface NoteItem {
+  name: string;
+  detail: string;
+}
+
 export interface BetaRelease {
   /** SemVer, without the leading v: "0.1.0-beta.1". */
   version: string;
   /** When testers get it, in words, while it is still coming. */
   expected: string;
-  summary: string;
-  whatsIn: string[];
-  knownLimits: string[];
+  /** What the build is and what it is for, one short paragraph each. */
+  summary: string[];
+  whatsIn: NoteItem[];
+  /** Switched off, coming later, or not set up for this build. */
+  notIn: NoteItem[];
+  knownIssues: NoteItem[];
+  /** The first steps after installing, in order. */
+  firstRun: string[];
+  /** What is free and what is paid, as far as it touches testers. */
+  freeAndPaid: string;
+  /** What we most want to hear from testers of this build. */
+  feedbackAsk: string;
 }
 
 export const BETA_RELEASES: BetaRelease[] = [
   {
     version: "0.1.0-beta.1",
     expected: "For the private beta, from 14 December 2026",
-    summary: "The first release's scope: the context layer, for VS Code with Copilot and Google Antigravity.",
+    summary: [
+      "The first tester build of Keel, for the private beta that starts 14 December 2026.",
+      "Keel turns a coding task into a confirmed brief, hands it to the agent in your editor, and keeps a record of everything the agent read. This beta covers that context layer only, for VS Code with GitHub Copilot and Google Antigravity, on macOS and Windows. We want to know whether it helps on your real work, and where it gets in the way.",
+    ],
     whatsIn: [
-      "The context builder: turns a task into a confirmed brief that blocks on gaps, then writes it for your editor.",
-      "The context manager: products, domains, knowledge and data sources, and a trace of what each run read.",
-      "keel mcp setup, which connects VS Code and Antigravity to Keel in one step.",
-      "Desktop installers for macOS (Apple silicon and Intel) and Windows.",
+      { name: "Context builder", detail: "turns a task into a brief with a goal, acceptance criteria, constraints and files. It lists the gaps an agent would otherwise guess, and won't confirm a brief with no goal or no acceptance criteria unless you accept that gap by name." },
+      { name: "Context manager", detail: "products, domains, knowledge and data sources in one place. Instructions Keel extracts wait for a person to approve them before any agent sees them." },
+      { name: "Context server for your editor", detail: "`keel mcp serve` gives your editor's agent Keel's tools to start a session, draft and confirm a brief, read context and report how the run went." },
+      { name: "One-step editor setup", detail: "`keel mcp setup --check` connects VS Code and Antigravity to Keel and checks that the connection answers." },
+      { name: "Briefs where your agent reads them", detail: "AGENTS.md for Copilot, and rules in `.agents/rules/` for Antigravity." },
+      { name: "Read record and run outcomes", detail: "Quality, Context Trace lists every read and search the agent made in a session, and each run is marked completed, partial, failed or abandoned against what it read. `keel context trace <session-id>` shows the same from a terminal." },
+      { name: "Skill manager", detail: "project skills, skill drafting, the security scan and persona skills. Keel records where each installed skill came from, and you can connect it to an existing skills registry." },
+      { name: "Desktop app", detail: "installers for macOS (Apple silicon and Intel) and Windows, with the backend built in. Terminals inside Keel run the `keel` command line with no Python installed." },
+      { name: "Build info", detail: "the sidebar shows the version, and `keel --version` names the core build and any add-ons loaded." },
     ],
-    knownLimits: [
-      "The installers aren't signed yet, so the first launch takes an extra step.",
-      "No automatic updates: install a newer beta over the old one. Your settings are kept.",
-      "GitHub, and the VS Code extension that sets Keel up for you, come in a later build.",
-      "Features outside the first release stay switched off.",
+    notIn: [
+      { name: "Switched off by default", detail: "the agent builder, requirements and work items, build sessions (Devin and others), evaluation, deployments and the built-in chat. They are in the app but hidden, and only an admin can switch them on. Please test with them off." },
+      { name: "Coming in a later build", detail: "GitHub (onboarding repositories, and bringing issues and pull requests into a brief), and a VS Code extension that sets Keel up for you." },
+      { name: "Other editors", detail: "Cursor and Windsurf can read Keel's briefs, but this beta is set up and tested only for VS Code with Copilot and Antigravity." },
+      { name: "No automatic updates", detail: "install a newer beta over the old one. Your `.keel` folder and settings are kept. Updates install themselves from version 1.0." },
+      { name: "No usage data", detail: "Keel runs on your computer and sends nothing back to us. The read record stays in a file in your home folder, and model calls go only to the provider you set up, with your own key, or to a model on your machine." },
     ],
+    knownIssues: [
+      { name: "Unsigned installers", detail: "macOS and Windows warn on first launch. The install steps below get you past it, once per build." },
+      { name: "Windows is slower than Mac", detail: "in our latest build tests Keel started in about 1.5 seconds on Windows and 0.8 seconds on Mac, and the slowest page on Windows, MCP, took about 1.4 seconds to open. Tell us if it feels slow on your machine." },
+      { name: "Test mode without a model", detail: "with no model set up, answers come from test mode and say so. Add a model in Setup for real drafts." },
+    ],
+    firstRun: [
+      "Keel creates a `.keel` folder in your home folder for settings, and opens on Setup if no model is set up.",
+      "From a terminal inside Keel, run `keel mcp setup --check`, then restart your editor.",
+      "In your editor's agent chat, ask for a task and tell the agent to use Keel. Then open Quality, Context Trace to see what it read.",
+    ],
+    freeAndPaid: "Everything in this beta is part of Keel's free core: the context builder, the context manager and the skill manager, with the skills registry connection. The beta app doesn't include any paid add-ons, and you don't need an account or a subscription to test it. The first paid add-on, a skill drift monitor that watches installed skills for changes from their source, comes later.",
+    feedbackAsk: "We most want to hear whether a brief changed what your agent did, and whether you'd keep Keel switched on.",
   },
 ];
 
