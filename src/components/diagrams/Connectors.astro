@@ -1,6 +1,6 @@
 ---
 /*
- * The connector model planned for beta-2, from keel-agents/core
+ * The connector model, from keel-agents/core main
  * agentic-cli/src/agentic_cli/mcp/launcher.py (keel mcp run), mcp_tool_client.py
  * (the shared client and connector_target) and tracing.py (record_context_read).
  */
@@ -8,7 +8,7 @@
 <figure class="diagram">
   <svg viewBox="0 0 800 340" role="img" aria-labelledby="con-t con-d">
     <title id="con-t">How MCP calls reach connectors and the read record</title>
-    <desc id="con-d">Top row: an agent in your editor starts keel mcp run, which starts the connector as a local process and passes every message through. Bottom row: the Keel app, the command line and agents generated from Keel's templates call connectors through Keel's shared client, which reaches a connector as a local process, through the Docker stack, or at a URL you set. Both the launcher and the shared client write one row per tool call into the read record in the middle.</desc>
+    <desc id="con-d">Top row: an agent in your editor starts keel mcp run, which starts the connector as a local process and passes every message through. Bottom row: the Keel app, the command line and agents generated from Keel's templates call connectors through Keel's shared client, which reaches a connector at a URL you set, or else as a local process. Both the launcher and the shared client write one row per tool call into the read record in the middle.</desc>
     <defs>
       <marker id="con-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-head" /></marker>
     </defs>
@@ -41,7 +41,7 @@
     <text class="dg-text" x="280" y="286">stdio, Streamable HTTP, SSE</text>
     <rect class="dg-box" x="520" y="238" width="260" height="64" rx="10" />
     <text class="dg-title" x="540" y="264">Connector</text>
-    <text class="dg-text" x="540" y="286">local, Docker stack, or your URL</text>
+    <text class="dg-text" x="540" y="286">your URL, or a local process</text>
     <line class="dg-line" x1="210" y1="270" x2="258" y2="270" marker-end="url(#con-ah)" />
     <line class="dg-line" x1="470" y1="270" x2="518" y2="270" marker-end="url(#con-ah)" />
   </svg>

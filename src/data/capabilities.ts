@@ -132,7 +132,7 @@ export const PROSE: Record<string, Prose> = {
       "server-lifecycle": { detail: "Add, import, start, stop, remove and read the logs of MCP servers.", evidence: "agentic-cli/src/agentic_cli/commands/mcp.py" },
       "health-checks": { detail: "See which servers are up and answering.", evidence: "agentic-cli/src/agentic_cli/mcp/health.py" },
       "sync-to-tools": { detail: "Write server configuration and environment to the tools that use them.", evidence: "agentic-cli/src/agentic_cli/mcp/sync.py" },
-      "included-servers": { detail: "Servers for Jira, Confluence, Bitbucket, Glean, the knowledge graph and agent memory, runnable together with Docker Compose.", evidence: "mcp-servers/docker-compose.yml" },
+      "included-servers": { detail: "Keel's own connectors for GitHub, GitLab, Bitbucket, Jira, Confluence, Glean and the knowledge graph, each started as a local process by keel mcp run, and vendors' own hosted servers registered beside them.", evidence: "agentic-cli/src/agentic_cli/mcp/launcher.py" },
     },
     cli: ["keel mcp"],
     dashboard: ["MCP servers"],
