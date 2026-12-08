@@ -12,6 +12,7 @@
  * "available" only if someone could use it in Keel today (the same rule as
  * `integrations.ts`); everything else is "planned".
  */
+import { MAC_ON_HOLD } from "./downloads";
 import raw from "./build-status.json";
 
 export type Status = "available" | "planned";
@@ -106,21 +107,27 @@ export interface InstallNote {
 
 /**
  * Installing the current builds, which are not signed yet, from
- * `desktop/README.md` and the nightly release notes in keelyard. macOS 15
- * (Sequoia) removed the Control-click way past Gatekeeper; Apple's replacement
- * is System Settings, Privacy & Security.
+ * `desktop/README.md` in keel-agents/dashboard. The Mac build is on hold (see
+ * `MAC_ON_HOLD` in `downloads.ts`): it is only ad-hoc signed, and current macOS
+ * moves it to the Trash as malware, even after Open Anyway, so the old
+ * Control-click and Open Anyway steps no longer get a tester in.
  */
+const MAC_STEPS = MAC_ON_HOLD
+  ? [
+      "The Mac build is on hold until Keel is signed and notarized by Apple.",
+      "The current Mac build isn't signed, and current macOS moves it to the Trash as malware. On a Mac whose security settings are managed by a profile, there is no way past that.",
+      "Mac downloads return to the install guide once a signed build is out. Until then, please test on Windows.",
+    ]
+  : [
+      "Open the .dmg for your Mac, arm64 for Apple silicon or x64 for Intel, and drag Keel into Applications.",
+      "Open Keel from Applications.",
+    ];
+
 export const INSTALL_NOTES: InstallNote[] = [
   {
     id: "install-macos",
     name: "macOS",
-    steps: [
-      "Open the .dmg for your Mac, arm64 for Apple silicon or x64 for Intel, and drag Keel into Applications.",
-      "The builds aren't signed or notarized yet, so macOS stops the first launch.",
-      "On macOS 14 or earlier, Control-click Keel, choose Open, then Open again.",
-      "On macOS 15 (Sequoia) or later, try to open Keel once, then go to System Settings, Privacy & Security, and choose Open Anyway.",
-      "You do this once for each build you install.",
-    ],
+    steps: MAC_STEPS,
   },
   {
     id: "install-windows",

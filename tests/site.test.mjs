@@ -21,6 +21,7 @@ const read = (dir, file) => fs.readFileSync(path.join(dir, file), "utf8");
 
 // Node strips TypeScript types on import from 22.18, which is why package.json asks for it.
 const { DOCS, NEXT_RELEASE } = await import("../src/data/docs.ts");
+const { MAC_ON_HOLD, shownInstallers } = await import("../src/data/downloads.ts");
 const DOC_FILES = DOCS.map((d) => `docs/${d.slug ? `${d.slug}/` : ""}index.html`);
 const KEEL_DOCS = JSON.parse(fs.readFileSync(path.join(root, "src/data/keel-docs.json"), "utf8"));
 const DOWNLOADS = JSON.parse(fs.readFileSync(path.join(root, "src/data/downloads.json"), "utf8"));
@@ -339,8 +340,13 @@ test("installers are linked only from this repository's release, and only once t
   }
   const install = read(closed, "docs/install/index.html");
   const get = install.slice(install.indexOf('id="get"'), install.indexOf('id="macos"'));
-  if (DOWNLOADS.installers.length) {
-    for (const i of DOWNLOADS.installers) assert.ok(get.includes(`href="${i.url}"`), i.file);
+  const shown = shownInstallers(DOWNLOADS, MAC_ON_HOLD);
+  if (shown.length) {
+    for (const i of shown) assert.ok(get.includes(`href="${i.url}"`), i.file);
+    for (const i of DOWNLOADS.installers.filter((x) => !shown.includes(x))) {
+      assert.ok(!install.includes(`href="${i.url}"`), `${i.file} is on hold but linked`);
+    }
+    if (MAC_ON_HOLD) assert.match(get, /Mac build is on hold/);
   } else {
     assert.match(get, /isn.t out yet/);
   }

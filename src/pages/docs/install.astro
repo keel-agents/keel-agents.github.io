@@ -9,10 +9,11 @@
 import Docs from "../../layouts/Docs.astro";
 import Status from "../../components/Status.astro";
 import { INSTALL_NOTES, PREREQUISITES } from "../../data/releases";
-import { DOWNLOADS, megabytes } from "../../data/downloads";
+import { DOWNLOADS, MAC_ON_HOLD, megabytes, shownInstallers } from "../../data/downloads";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const note = (id: string) => INSTALL_NOTES.find((n) => n.id === id)!;
+const installers = shownInstallers();
 ---
 <Docs slug="install" title="Install Keel" description="Prerequisites and step-by-step installation of the Keel desktop app on macOS and Windows.">
   <p class="lede">
@@ -30,17 +31,23 @@ const note = (id: string) => INSTALL_NOTES.find((n) => n.id === id)!;
   ))}
 
   <h2 id="get">Getting the installer</h2>
-  {DOWNLOADS.installers.length ? (
+  {installers.length ? (
     <>
       <p>
         Keel {DOWNLOADS.tag} is the current beta build. Download the file for your computer. The installers aren't
         signed yet, so the first launch takes the extra step below.
       </p>
+      {MAC_ON_HOLD && (
+        <p>
+          The Mac build is on hold. It isn't signed by Apple yet, and current macOS moves it to the Trash as
+          malware. Mac downloads return here once Keel is signed and notarized.
+        </p>
+      )}
       <div class="table-scroll">
         <table>
           <thead><tr><th>Computer</th><th>Download</th><th>Size</th></tr></thead>
           <tbody>
-            {DOWNLOADS.installers.map((i) => (
+            {installers.map((i) => (
               <tr><td>{i.label}</td><td><a href={i.url}>{i.file}</a></td><td>{megabytes(i.bytes)}</td></tr>
             ))}
           </tbody>

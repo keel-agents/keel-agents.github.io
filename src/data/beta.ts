@@ -66,7 +66,7 @@ export const BETA_RELEASES: BetaRelease[] = [
       { name: "No usage data", detail: "Keel runs on your computer and sends nothing back to us. The read record stays in a file in your home folder, and model calls go only to the provider you set up, with your own key, or to a model on your machine." },
     ],
     knownIssues: [
-      { name: "Unsigned installers", detail: "macOS and Windows warn on first launch. The install steps below get you past it, once per build." },
+      { name: "Unsigned installers", detail: "Windows warns on first launch, and the install steps below get you past it, once per build. Current macOS moves the unsigned Mac build to the Trash as malware, so the Mac build is on hold until Keel is signed and notarized." },
       { name: "Windows is slower than Mac", detail: "in our latest build tests Keel started in about 1.5 seconds on Windows and 0.8 seconds on Mac, and the slowest page on Windows, MCP, took about 1.4 seconds to open. Tell us if it feels slow on your machine." },
       { name: "Test mode without a model", detail: "with no model set up, answers come from test mode and say so. Add a model in Setup for real drafts." },
     ],
