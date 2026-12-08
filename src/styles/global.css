@@ -101,6 +101,7 @@ p { margin: 0 0 1rem; }
 /* lifecycle */
 .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 .steps li { counter-increment: step; border-top: 3px solid var(--sea); padding-top: .9rem; }
+.steps li.loop { border-top-color: var(--accent); }
 .steps li::before { content: counter(step, decimal-leading-zero); font-weight: 700; color: var(--link); font-size: .85rem; display: block; margin-bottom: .25rem; }
 
 /* integrations */

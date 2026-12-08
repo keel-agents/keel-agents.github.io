@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Waitlist from "../components/Waitlist.astro";
+import Loop from "../components/diagrams/Loop.astro";
 import { GROUPS, FIRST_RELEASE_EDITORS } from "../data/integrations";
 import { CAPABILITIES } from "../data/capabilities";
 import { USE_CASES } from "../data/useCases";
@@ -26,8 +27,9 @@ const proofs = [
 const steps = [
   { title: "Know", body: "Onboard repositories, documentation and tickets into a domain's context. Extracted instructions are reviewed by a person and stamped with where they came from." },
   { title: "Govern", body: "Set the floor once per product. See which domains sit above it, which have an exception, and which can't be ruled on." },
-  { title: "Build", body: "Hand a task to an agent or open it in an IDE through one governed launch point, with the reviewed context attached." },
-  { title: "Watch", body: "When a source page or repository changes, Keel tells you which approved instructions it affected and whose decision it is." },
+  { title: "Build", loop: true, body: "Confirm a brief and hand the task to the agent in your editor, with the reviewed context attached. Keel records every read the agent makes and how the session ended." },
+  { title: "Review context drift", loop: true, body: "When a source changes, see whether each approved instruction is unchanged, reworded, contradicted or no longer supported, and check the read record for what agents used and where they had to guess. Skill drift monitoring is a paid add-on that comes later." },
+  { title: "Update context", loop: true, body: "Route each change to the domain's owner to approve, add the context new work needs, and match new skills from the registry. The next build starts from context that's true again." },
 ];
 
 const faqs = [
@@ -72,14 +74,20 @@ const faqs = [
   <section class="section" aria-labelledby="how-title">
     <div class="wrap">
       <h2 id="how-title">How it works</h2>
+      <p class="lede">
+        Context isn't set up once. As a team works, sources move, skills drift, and new work needs context and
+        skills that weren't there before. Keel runs as a loop that keeps up.
+      </p>
+      <Loop />
       <ol class="steps" style="margin-top:1.5rem">
         {steps.map((s) => (
-          <li>
+          <li class={s.loop ? "loop" : undefined}>
             <h3>{s.title}</h3>
             <p class="muted">{s.body}</p>
           </li>
         ))}
       </ol>
+      <p class="muted small">Steps 03 to 05 repeat: each update feeds the next build.</p>
     </div>
   </section>
 
