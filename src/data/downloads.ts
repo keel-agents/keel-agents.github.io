@@ -27,6 +27,22 @@ export interface Downloads {
 
 export const DOWNLOADS: Downloads = raw as Downloads;
 
+/**
+ * The Mac build is on hold until it is signed with a Developer ID and notarized.
+ * The installers are only ad-hoc signed, and current macOS moves them to the
+ * Trash as malware, with no way past it on a Mac whose settings a profile
+ * manages. The files stay on the release; the site just doesn't offer them.
+ * Set this to false once a signed, notarized build is out.
+ */
+export const MAC_ON_HOLD = true;
+
+const isMac = (i: Installer) => i.platform.startsWith("mac");
+
+/** The installers the site offers: every one in downloads.json, less the Mac ones while they are on hold. */
+export function shownInstallers(d: Downloads = DOWNLOADS, macOnHold: boolean = MAC_ON_HOLD): Installer[] {
+  return macOnHold ? d.installers.filter((i) => !isMac(i)) : d.installers;
+}
+
 /** The only links to installers the site may carry: this release's files. */
 export function releasePrefix(d: Downloads = DOWNLOADS): string | null {
   return d.tag && d.repository ? `https://github.com/${d.repository}/releases/download/` : null;
