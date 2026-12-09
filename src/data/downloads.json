@@ -1,27 +1,27 @@
 {
-  "tag": "v0.1.0-beta.2",
+  "tag": "v0.1.0-beta.3",
   "repository": "keel-agents/keel-agents.github.io",
   "installers": [
     {
       "platform": "mac-arm64",
       "label": "macOS, Apple silicon",
-      "file": "Keel-0.1.0-beta.2-arm64.dmg",
-      "bytes": 167765447,
-      "url": "https://github.com/keel-agents/keel-agents.github.io/releases/download/v0.1.0-beta.2/Keel-0.1.0-beta.2-arm64.dmg"
+      "file": "Keel-0.1.0-beta.3-arm64.dmg",
+      "bytes": 168209898,
+      "url": "https://github.com/keel-agents/keel-agents.github.io/releases/download/v0.1.0-beta.3/Keel-0.1.0-beta.3-arm64.dmg"
     },
     {
       "platform": "mac-x64",
       "label": "macOS, Intel",
-      "file": "Keel-0.1.0-beta.2.dmg",
-      "bytes": 173809834,
-      "url": "https://github.com/keel-agents/keel-agents.github.io/releases/download/v0.1.0-beta.2/Keel-0.1.0-beta.2.dmg"
+      "file": "Keel-0.1.0-beta.3.dmg",
+      "bytes": 174183908,
+      "url": "https://github.com/keel-agents/keel-agents.github.io/releases/download/v0.1.0-beta.3/Keel-0.1.0-beta.3.dmg"
     },
     {
       "platform": "windows",
       "label": "Windows (x64)",
-      "file": "Keel.Setup.0.1.0-beta.2.exe",
-      "bytes": 141666580,
-      "url": "https://github.com/keel-agents/keel-agents.github.io/releases/download/v0.1.0-beta.2/Keel.Setup.0.1.0-beta.2.exe"
+      "file": "Keel.Setup.0.1.0-beta.3.exe",
+      "bytes": 141826612,
+      "url": "https://github.com/keel-agents/keel-agents.github.io/releases/download/v0.1.0-beta.3/Keel.Setup.0.1.0-beta.3.exe"
     }
   ]
 }
