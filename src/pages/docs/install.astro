@@ -4,12 +4,13 @@
  * desktop/README.md, dashboard/backend/run_desktop.py (the ~/.keel/bin wrappers),
  * and keel-agents/core's tracker.py (the ledger file) and README.md.
  * The prerequisites and per-platform steps are shared with the Releases page.
- * The download links come from downloads.json, filled in by a tagged build.
+ * The download links come from downloads.json, filled in by a tagged build,
+ * and are left off while DOWNLOADS_HELD is set (the beta is invite-only).
  */
 import Docs from "../../layouts/Docs.astro";
 import Status from "../../components/Status.astro";
 import { INSTALL_NOTES, PREREQUISITES } from "../../data/releases";
-import { DOWNLOADS, MAC_ON_HOLD, megabytes, shownInstallers } from "../../data/downloads";
+import { DOWNLOADS, DOWNLOADS_HELD, MAC_ON_HOLD, megabytes, shownInstallers } from "../../data/downloads";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const note = (id: string) => INSTALL_NOTES.find((n) => n.id === id)!;
@@ -56,11 +57,18 @@ const installers = shownInstallers();
     </>
   ) : (
     <>
-      <p>
-        The beta build isn't out yet. When it is, its installers will be linked here. The
-        <a href={`${base}releases/`}>Releases page</a> has the dates.
-      </p>
-      <p>When it is, pick the file for your computer:</p>
+      {DOWNLOADS_HELD && DOWNLOADS.tag ? (
+        <p>
+          Keel {DOWNLOADS.tag} is out to invited testers. The beta is invite-only, so the download link comes with
+          your invite rather than from this page. The first batch is Windows only; Mac follows once Keel is signed.
+        </p>
+      ) : (
+        <p>
+          The beta build isn't out yet. When it is, its installers will be linked here. The
+          <a href={`${base}releases/`}>Releases page</a> has the dates.
+        </p>
+      )}
+      <p>{DOWNLOADS_HELD && DOWNLOADS.tag ? "From the link in your invite" : "When it is"}, pick the file for your computer:</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th>Computer</th><th>File</th></tr></thead>

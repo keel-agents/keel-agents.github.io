@@ -21,7 +21,7 @@ const read = (dir, file) => fs.readFileSync(path.join(dir, file), "utf8");
 
 // Node strips TypeScript types on import from 22.18, which is why package.json asks for it.
 const { DOCS, NEXT_RELEASE } = await import("../src/data/docs.ts");
-const { MAC_ON_HOLD, shownInstallers } = await import("../src/data/downloads.ts");
+const { DOWNLOADS_HELD, MAC_ON_HOLD, shownInstallers } = await import("../src/data/downloads.ts");
 const DOC_FILES = DOCS.map((d) => `docs/${d.slug ? `${d.slug}/` : ""}index.html`);
 const KEEL_DOCS = JSON.parse(fs.readFileSync(path.join(root, "src/data/keel-docs.json"), "utf8"));
 const DOWNLOADS = JSON.parse(fs.readFileSync(path.join(root, "src/data/downloads.json"), "utf8"));
@@ -347,9 +347,25 @@ test("installers are linked only from this repository's release, and only once t
       assert.ok(!install.includes(`href="${i.url}"`), `${i.file} is on hold but linked`);
     }
     if (MAC_ON_HOLD) assert.match(get, /Mac build is on hold/);
+  } else if (DOWNLOADS_HELD && DOWNLOADS.tag) {
+    for (const i of DOWNLOADS.installers) assert.ok(!install.includes(`href="${i.url}"`), `${i.file} linked while downloads are held`);
+    assert.match(get, /comes with\s+your invite/);
   } else {
     assert.match(get, /isn.t out yet/);
   }
+});
+
+test("held downloads link no installer anywhere, and the releases page says the invite has the link", () => {
+  if (!DOWNLOADS_HELD) return;
+  assert.deepEqual(shownInstallers(DOWNLOADS, MAC_ON_HOLD, true), []);
+  for (const file of htmlFiles(closed)) {
+    assert.ok(!/href="[^"]*\.(dmg|exe)"/.test(read(closed, path.relative(closed, file))), path.relative(closed, file));
+  }
+  const releases = read(closed, "releases/index.html");
+  assert.match(releases, /download link with their invite/);
+  assert.ok(!releases.includes("Download it from the install guide"));
+  // Turning the hold off brings the links back from the same downloads.json.
+  assert.equal(shownInstallers(DOWNLOADS, MAC_ON_HOLD, false).length, DOWNLOADS.installers.filter((i) => !MAC_ON_HOLD || !i.platform.startsWith("mac")).length);
 });
 
 test("a release link is allowed only under the given prefix, and never as a resource", () => {
