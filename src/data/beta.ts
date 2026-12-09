@@ -41,12 +41,12 @@ export interface BetaRelease {
 
 export const BETA_RELEASES: BetaRelease[] = [
   {
-    // Beta-1's installers were never published (its publish step failed), so
-    // no tester has it: this entry is the first tester build, and beta-2 is it.
-    version: "0.1.0-beta.2",
+    // No tester has beta-1 or beta-2: beta-1's publish step failed, and beta-2
+    // was taken down before invites. This entry is the first tester build.
+    version: "0.1.0-beta.3",
     expected: "For the private beta, from 14 December 2026",
     summary: [
-      "The first tester build of Keel, for the private beta that starts 14 December 2026. Beta-1 was an internal build and never went to testers.",
+      "The first tester build of Keel, for the private beta that starts 14 December 2026. Beta-1 and beta-2 were internal builds and never went to testers.",
       "Keel turns a coding task into a confirmed brief, hands it to the agent in your editor, and keeps a record of everything the agent read. This beta covers that context layer only, for VS Code with GitHub Copilot and Google Antigravity, on Windows. A Mac build follows once it is signed (see Known issues). We want to know whether it helps on your real work, and where it gets in the way.",
     ],
     whatsIn: [
@@ -56,7 +56,7 @@ export const BETA_RELEASES: BetaRelease[] = [
       { name: "One-step editor setup", detail: "`keel mcp setup --check` connects VS Code and Antigravity to Keel and checks that the connection answers." },
       { name: "Briefs where your agent reads them", detail: "AGENTS.md for Copilot, and rules in `.agents/rules/` for Antigravity." },
       { name: "Read record and run outcomes", detail: "Quality, Context Trace lists every read and search the agent made in a session, and each run is marked completed, partial, failed or abandoned against what it read. `keel context trace <session-id>` shows the same from a terminal." },
-      { name: "Skill manager", detail: "project skills, skill drafting, the security scan and persona skills. Keel records where each installed skill came from, and you can connect it to an existing skills registry." },
+      { name: "Skill manager", detail: "project skills, skill drafting, the security scan and persona skills. The app comes with Keel's skills catalog, records where each installed skill came from, and you can connect it to an existing skills registry instead." },
       { name: "Desktop app", detail: "an installer for Windows, with the backend built in. Terminals inside Keel run the `keel` command line with no Python installed. The Mac installers are built but on hold until they are signed." },
       { name: "Build info", detail: "the sidebar shows the version, and `keel --version` names the core build and any add-ons loaded." },
     ],
