@@ -73,8 +73,12 @@ const installers = shownInstallers();
         <table>
           <thead><tr><th>Computer</th><th>File</th></tr></thead>
           <tbody>
-            <tr><td>Mac with Apple silicon (M1 or later)</td><td>the <code>.dmg</code> marked <code>arm64</code></td></tr>
-            <tr><td>Mac with an Intel processor</td><td>the other <code>.dmg</code></td></tr>
+            {!(DOWNLOADS_HELD && MAC_ON_HOLD) && (
+              <>
+                <tr><td>Mac with Apple silicon (M1 or later)</td><td>the <code>.dmg</code> marked <code>arm64</code></td></tr>
+                <tr><td>Mac with an Intel processor</td><td>the other <code>.dmg</code></td></tr>
+              </>
+            )}
             <tr><td>Windows 10 or 11, 64-bit</td><td>the <code>.exe</code> installer</td></tr>
           </tbody>
         </table>
