@@ -36,10 +36,27 @@ export const DOWNLOADS: Downloads = raw as Downloads;
  */
 export const MAC_ON_HOLD = true;
 
+/**
+ * The beta is invite-only, so the site links no installer while this is true:
+ * each invite carries its own download link. The build still shows as out on
+ * the Releases page, and downloads.json still records its files, so turning
+ * this off is the whole change when downloads open to everyone. The release
+ * itself stays public on GitHub; holding it back there is a separate step.
+ */
+export const DOWNLOADS_HELD = true;
+
 const isMac = (i: Installer) => i.platform.startsWith("mac");
 
-/** The installers the site offers: every one in downloads.json, less the Mac ones while they are on hold. */
-export function shownInstallers(d: Downloads = DOWNLOADS, macOnHold: boolean = MAC_ON_HOLD): Installer[] {
+/**
+ * The installers the site offers: none while downloads are held, otherwise
+ * every one in downloads.json, less the Mac ones while they are on hold.
+ */
+export function shownInstallers(
+  d: Downloads = DOWNLOADS,
+  macOnHold: boolean = MAC_ON_HOLD,
+  held: boolean = DOWNLOADS_HELD,
+): Installer[] {
+  if (held) return [];
   return macOnHold ? d.installers.filter((i) => !isMac(i)) : d.installers;
 }
 
