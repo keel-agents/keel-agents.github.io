@@ -37,8 +37,8 @@ export const DOWNLOADS: Downloads = raw as Downloads;
 export const MAC_ON_HOLD = true;
 
 /**
- * The beta is invite-only, so the site links no installer while this is true:
- * each invite carries its own download link. The build still shows as out on
+ * While this is true the site links no installer: testers ask for the download
+ * link through the Contact page, and each reply (or invite) carries it. The build still shows as out on
  * the Releases page, and downloads.json still records its files, so turning
  * this off is the whole change when downloads open to everyone. The release
  * itself stays public on GitHub; holding it back there is a separate step.

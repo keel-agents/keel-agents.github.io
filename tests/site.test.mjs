@@ -34,6 +34,8 @@ const halfOpen = build({ PUBLIC_WAITLIST_ENDPOINT: "https://forms.example.test/f
 const customDomain = build({ SITE_URL: "https://keel.example.test" });
 const feedbackOnly = build({ PUBLIC_FEEDBACK_EMAIL: "beta@example.test" });
 const projectSite = build({ BASE_PATH: "/keelyard-web" });
+const contactOpen = build({ PUBLIC_CONTACT_ENDPOINT: "https://forms.example.test/f/contact", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
+const contactHalf = build({ PUBLIC_CONTACT_ENDPOINT: "https://forms.example.test/f/contact" });
 
 test("every internal link resolves on the organisation site, at the root", () => {
   assert.deepEqual(checkSite(closed, { base: "/", site: "https://keel-agents.github.io", allowHrefPrefixes: ALLOW }), []);
@@ -67,8 +69,8 @@ test("a custom-domain build resolves and points canonical URLs at the domain", (
 });
 
 test("nothing is loaded from another site: no third-party scripts, styles, fonts or images", () => {
-  for (const dir of [closed, open]) {
-    for (const file of ["index.html", "capabilities/index.html", "use-cases/index.html", "releases/index.html", "privacy/index.html", "404.html", ...DOC_FILES]) {
+  for (const dir of [closed, open, contactOpen]) {
+    for (const file of ["index.html", "capabilities/index.html", "use-cases/index.html", "releases/index.html", "contact/index.html", "privacy/index.html", "404.html", ...DOC_FILES]) {
       const html = read(dir, file);
       for (const { attr, value } of references(html)) {
         if (attr === "src") assert.ok(!/^(https?:)?\/\//.test(value), `${file}: ${value}`);
@@ -107,8 +109,49 @@ test("fully configured, the form posts to the endpoint with the fields we promis
   }
 });
 
+test("the contact page is in the main navigation and the footer on every page", () => {
+  for (const file of ["index.html", "privacy/index.html", "releases/index.html", "404.html", ...DOC_FILES]) {
+    const html = read(projectSite, file);
+    const links = html.match(/href="\/keelyard-web\/contact\/"/g) ?? [];
+    assert.ok(links.length >= 2, `${file}: nav and footer`);
+  }
+  assert.deepEqual(checkSite(contactOpen, { base: "/", site: "https://keel-agents.github.io", allowHrefPrefixes: ALLOW }), []);
+});
+
+test("with nothing configured the contact page shows no form and still gives testers a way to reach us", () => {
+  const html = read(closed, "contact/index.html");
+  assert.ok(!html.includes("<form"));
+  assert.match(html, /The contact form opens shortly/);
+  assert.match(html, /Reply to your invitation email/);
+  // A feedback address alone is offered as a mail link, and the form stays closed.
+  const fb = read(feedbackOnly, "contact/index.html");
+  assert.ok(!fb.includes("<form"));
+  assert.match(fb, /href="mailto:beta@example\.test\?subject=/);
+});
+
+test("a contact endpoint without a contact address keeps the form closed", () => {
+  // Same rule as the waitlist: no form without an address for data requests.
+  assert.ok(!read(contactHalf, "contact/index.html").includes("<form"));
+  assert.match(read(contactHalf, "privacy/index.html"), /collects no personal data/);
+});
+
+test("fully configured, the contact form posts to its endpoint and the privacy page says what it takes", () => {
+  const html = read(contactOpen, "contact/index.html");
+  assert.match(html, /<form[^>]+method="post"[^>]+action="https:\/\/forms\.example\.test\/f\/contact"/);
+  assert.match(html, /name="email"[^>]*required/);
+  assert.match(html, /name="message"[^>]*required/);
+  for (const name of ["name", "topic", "_gotcha", "_subject"]) assert.match(html, new RegExp(`name="${name}"`), name);
+  // The waitlist is a separate switch and stays closed.
+  assert.ok(!read(contactOpen, "index.html").includes("<form"));
+  const privacy = read(contactOpen, "privacy/index.html").toLowerCase();
+  assert.match(privacy, /data-privacy-contact/);
+  for (const thing of ["your email", "your name", "topic", "message"]) assert.ok(privacy.includes(thing), thing);
+  assert.ok(!privacy.includes("waitlist form"), "waitlist wording only when the waitlist is open");
+  assert.match(privacy, /mailto:hello@example\.test/);
+});
+
 test("every page has a title, a description and a canonical URL on the right host", () => {
-  for (const file of ["index.html", "capabilities/index.html", "use-cases/index.html", "privacy/index.html", ...DOC_FILES]) {
+  for (const file of ["index.html", "capabilities/index.html", "use-cases/index.html", "contact/index.html", "privacy/index.html", ...DOC_FILES]) {
     const html = read(closed, file);
     assert.match(html, /<title>[^<]+<\/title>/);
     assert.match(html, /<meta name="description" content="[^"]+"/);
@@ -349,20 +392,26 @@ test("installers are linked only from this repository's release, and only once t
     if (MAC_ON_HOLD) assert.match(get, /Mac build is on hold/);
   } else if (DOWNLOADS_HELD && DOWNLOADS.tag) {
     for (const i of DOWNLOADS.installers) assert.ok(!install.includes(`href="${i.url}"`), `${i.file} linked while downloads are held`);
-    assert.match(get, /comes with\s+your invite/);
+    assert.match(get, /ask through the contact form/);
+    assert.match(get, /href="\/contact\/"/);
   } else {
     assert.match(get, /isn.t out yet/);
   }
 });
 
-test("held downloads link no installer anywhere, and the releases page says the invite has the link", () => {
+test("held downloads link no installer anywhere, and the releases page sends people to the contact form for it", () => {
   if (!DOWNLOADS_HELD) return;
   assert.deepEqual(shownInstallers(DOWNLOADS, MAC_ON_HOLD, true), []);
   for (const file of htmlFiles(closed)) {
     assert.ok(!/href="[^"]*\.(dmg|exe)"/.test(read(closed, path.relative(closed, file))), path.relative(closed, file));
   }
   const releases = read(closed, "releases/index.html");
-  assert.match(releases, /download link with their invite/);
+  assert.match(releases, /Get the download link, install steps and how to start testing/);
+  assert.match(releases, /href="\/contact\/" data-request-beta/);
+  assert.match(read(closed, "docs/faq/index.html"), /Get the beta/);
+  // The contact form offers the beta as a topic, first.
+  const contact = read(contactOpen, "contact/index.html");
+  assert.match(contact, /<select id="contact-topic" name="topic">\s*<option>Get the beta: download link and setup<\/option>/);
   assert.ok(!releases.includes("Download it from the install guide"));
   // Turning the hold off brings the links back from the same downloads.json.
   assert.equal(shownInstallers(DOWNLOADS, MAC_ON_HOLD, false).length, DOWNLOADS.installers.filter((i) => !MAC_ON_HOLD || !i.platform.startsWith("mac")).length);

@@ -5,7 +5,7 @@
  * and keel-agents/core's tracker.py (the ledger file) and README.md.
  * The prerequisites and per-platform steps are shared with the Releases page.
  * The download links come from downloads.json, filled in by a tagged build,
- * and are left off while DOWNLOADS_HELD is set (the beta is invite-only).
+ * and are left off while DOWNLOADS_HELD is set: testers ask for the link through the Contact page.
  */
 import Docs from "../../layouts/Docs.astro";
 import Status from "../../components/Status.astro";
@@ -59,8 +59,11 @@ const installers = shownInstallers();
     <>
       {DOWNLOADS_HELD && DOWNLOADS.tag ? (
         <p>
-          Keel {DOWNLOADS.tag} is out to invited testers. The beta is invite-only, so the download link comes with
-          your invite rather than from this page. The first batch is Windows only; Mac follows once Keel is signed.
+          Keel {DOWNLOADS.tag} is out to beta testers, and the download link isn't published on this site. To get
+          it, <a href={`${base}contact/`} data-request-beta>ask through the contact form</a> and choose
+          <strong>Get the beta</strong>. We reply with the download link, these install steps and how to start
+          testing. If you already have an invite, its link works too. The first batch is Windows only; Mac follows
+          once Keel is signed.
         </p>
       ) : (
         <p>
@@ -68,7 +71,7 @@ const installers = shownInstallers();
           <a href={`${base}releases/`}>Releases page</a> has the dates.
         </p>
       )}
-      <p>{DOWNLOADS_HELD && DOWNLOADS.tag ? "From the link in your invite" : "When it is"}, pick the file for your computer:</p>
+      <p>{DOWNLOADS_HELD && DOWNLOADS.tag ? "From the link we send you" : "When it is"}, pick the file for your computer:</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th>Computer</th><th>File</th></tr></thead>

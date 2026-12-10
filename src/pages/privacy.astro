@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { CONTACT_EMAIL, WAITLIST_OPEN } from "../data/site";
+import { CONTACT_EMAIL, CONTACT_OPEN, WAITLIST_OPEN } from "../data/site";
 ---
 <Base title="Privacy" description="What this site collects and why.">
   <section class="section">
@@ -9,21 +9,30 @@ import { CONTACT_EMAIL, WAITLIST_OPEN } from "../data/site";
       <p class="lede">This site is deliberately small: no cookies, no analytics, no third-party scripts or fonts.</p>
 
       <h2>What we collect</h2>
-      {WAITLIST_OPEN ? (
+      {WAITLIST_OPEN || CONTACT_OPEN ? (
         <>
+          {WAITLIST_OPEN && (
+            <p>
+              What you type into the waitlist form: your work email, and optionally your role, team size,
+              where your code lives, the coding agent you use, and whether you'd like to be a design partner.
+              We use it to contact you about Keel and to understand which integrations matter most.
+            </p>
+          )}
+          {CONTACT_OPEN && (
+            <p data-privacy-contact>
+              What you type into the contact form: your email, your name if you give it, the topic you pick and
+              your message. We use it only to answer you.
+            </p>
+          )}
+          <p>We don't sell any of it or share it for anyone else's marketing.</p>
           <p>
-            Only what you type into the waitlist form: your work email, and optionally your role, team size,
-            where your code lives, the coding agent you use, and whether you'd like to be a design partner.
-            We use it to contact you about Keel and to understand which integrations matter most. We don't
-            sell it or share it for anyone else's marketing.
-          </p>
-          <p>
-            The form is processed by a form service that stores submissions on our behalf. To see, correct or
-            delete what we hold about you, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+            The {WAITLIST_OPEN && CONTACT_OPEN ? "forms are" : "form is"} processed by a form service that stores
+            submissions on our behalf. To see, correct or delete what we hold about you, email
+            {" "}<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
         </>
       ) : (
-        <p>Nothing. The waitlist isn't open yet, so this site collects no personal data.</p>
+        <p>Nothing. The waitlist and the contact form aren't open yet, so this site collects no personal data.</p>
       )}
 
       <h2>Hosting</h2>

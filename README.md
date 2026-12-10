@@ -45,12 +45,20 @@ Optional **variables** (Settings → Secrets and variables → Actions → Varia
 | `WAITLIST_ENDPOINT` | Where the waitlist form posts (any service that accepts a plain HTML form POST). |
 | `CONTACT_EMAIL` | Address for data requests, shown on the privacy page. |
 | `FEEDBACK_EMAIL` | Where beta testers send feedback and bugs: the footer link and the note on every docs page. Falls back to `CONTACT_EMAIL`; with neither, the docs tell testers to reply to their invitation email. |
+| `CONTACT_ENDPOINT` | Where the Contact page's form posts (a plain HTML form POST; can be the waitlist's service). |
 | `SITE_URL` | Only for a custom domain: `https://your.domain`. |
 | `BASE_PATH` | Only if the repository is not named `keel-agents.github.io`: `/<repo-name>`. |
 
 **The waitlist form appears only when both `WAITLIST_ENDPOINT` and `CONTACT_EMAIL` are set.** Until then the
 page says the waitlist is opening soon, and the privacy page says no personal data is collected. Both
 statements stay true either way.
+
+**The contact form works the same way: it appears only when both `CONTACT_ENDPOINT` and `CONTACT_EMAIL` are
+set.** Until then the Contact page says the form opens shortly, tells beta testers to reply to their invitation
+email, and shows the feedback address if there is one.
+While installer downloads are held (`DOWNLOADS_HELD`), the install guide, the Releases page and both FAQs send
+people to the Contact page to ask for the download link, install steps and how to start testing, so the
+contact form is how beta requests arrive once it is set up.
 
 ## Rules for content
 
@@ -80,5 +88,5 @@ statements stay true either way.
 ## Open before launch
 
 - Trademark search on "Keel" in software classes.
-- A form service and a contact address for the waitlist.
+- A form service and a contact address for the waitlist and the contact form.
 - A custom domain, if wanted.

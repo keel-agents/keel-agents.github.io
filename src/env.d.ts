@@ -10,4 +10,6 @@ interface ImportMetaEnv {
   readonly PUBLIC_CONTACT_EMAIL?: string;
   /** Where beta testers send feedback. Falls back to PUBLIC_CONTACT_EMAIL. */
   readonly PUBLIC_FEEDBACK_EMAIL?: string;
+  /** Where the contact form posts. Opens the form together with PUBLIC_CONTACT_EMAIL. */
+  readonly PUBLIC_CONTACT_ENDPOINT?: string;
 }
