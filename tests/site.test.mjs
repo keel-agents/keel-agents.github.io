@@ -392,20 +392,26 @@ test("installers are linked only from this repository's release, and only once t
     if (MAC_ON_HOLD) assert.match(get, /Mac build is on hold/);
   } else if (DOWNLOADS_HELD && DOWNLOADS.tag) {
     for (const i of DOWNLOADS.installers) assert.ok(!install.includes(`href="${i.url}"`), `${i.file} linked while downloads are held`);
-    assert.match(get, /comes with\s+your invite/);
+    assert.match(get, /ask through the contact form/);
+    assert.match(get, /href="\/contact\/"/);
   } else {
     assert.match(get, /isn.t out yet/);
   }
 });
 
-test("held downloads link no installer anywhere, and the releases page says the invite has the link", () => {
+test("held downloads link no installer anywhere, and the releases page sends people to the contact form for it", () => {
   if (!DOWNLOADS_HELD) return;
   assert.deepEqual(shownInstallers(DOWNLOADS, MAC_ON_HOLD, true), []);
   for (const file of htmlFiles(closed)) {
     assert.ok(!/href="[^"]*\.(dmg|exe)"/.test(read(closed, path.relative(closed, file))), path.relative(closed, file));
   }
   const releases = read(closed, "releases/index.html");
-  assert.match(releases, /download link with their invite/);
+  assert.match(releases, /Get the download link, install steps and how to start testing/);
+  assert.match(releases, /href="\/contact\/" data-request-beta/);
+  assert.match(read(closed, "docs/faq/index.html"), /Get the beta/);
+  // The contact form offers the beta as a topic, first.
+  const contact = read(contactOpen, "contact/index.html");
+  assert.match(contact, /<select id="contact-topic" name="topic">\s*<option>Get the beta: download link and setup<\/option>/);
   assert.ok(!releases.includes("Download it from the install guide"));
   // Turning the hold off brings the links back from the same downloads.json.
   assert.equal(shownInstallers(DOWNLOADS, MAC_ON_HOLD, false).length, DOWNLOADS.installers.filter((i) => !MAC_ON_HOLD || !i.platform.startsWith("mac")).length);

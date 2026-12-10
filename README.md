@@ -56,6 +56,9 @@ statements stay true either way.
 **The contact form works the same way: it appears only when both `CONTACT_ENDPOINT` and `CONTACT_EMAIL` are
 set.** Until then the Contact page says the form opens shortly, tells beta testers to reply to their invitation
 email, and shows the feedback address if there is one.
+While installer downloads are held (`DOWNLOADS_HELD`), the install guide, the Releases page and both FAQs send
+people to the Contact page to ask for the download link, install steps and how to start testing, so the
+contact form is how beta requests arrive once it is set up.
 
 ## Rules for content
 

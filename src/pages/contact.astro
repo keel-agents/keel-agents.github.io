@@ -3,14 +3,19 @@ import Base from "../layouts/Base.astro";
 import { CONTACT_ENDPOINT, CONTACT_OPEN, FEEDBACK_EMAIL } from "../data/site";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const topics = ["A question about Keel", "Beta feedback", "A problem with the beta", "Design partnership", "Something else"];
+const topics = ["Get the beta: download link and setup", "A question about Keel", "Beta feedback", "A problem with the beta", "Design partnership", "Something else"];
 ---
 <Base title="Contact" description="Ask a question about Keel, send beta feedback, or report a problem.">
   <section class="section">
     <div class="wrap grid two">
       <div class="prose">
         <h1>Contact</h1>
-        <p class="lede">Ask a question, tell us what's missing, or report a problem.</p>
+        <p class="lede">Ask for the beta, ask a question, tell us what's missing, or report a problem.</p>
+        <p id="beta-request">
+          <strong>Want to try the beta?</strong> Choose <strong>Get the beta</strong> below and tell us which
+          computer you'll test on. We reply by email with the download link, the install steps and how to start
+          testing. The first batch is Windows only.
+        </p>
         <p class="muted">
           Reporting a problem with the beta? Include what you did, what happened, and the backend log from
           <strong>Help, Open backend logs</strong>. It is the fastest way for us to find the cause.
