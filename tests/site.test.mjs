@@ -36,6 +36,9 @@ const feedbackOnly = build({ PUBLIC_FEEDBACK_EMAIL: "beta@example.test" });
 const projectSite = build({ BASE_PATH: "/keelyard-web" });
 const contactOpen = build({ PUBLIC_CONTACT_ENDPOINT: "https://forms.example.test/f/contact", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
 const contactHalf = build({ PUBLIC_CONTACT_ENDPOINT: "https://forms.example.test/f/contact" });
+const chatOpen = build({ PUBLIC_CHAT_ENDPOINT: "https://relay.example.test/", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
+const chatHalf = build({ PUBLIC_CHAT_ENDPOINT: "https://relay.example.test" });
+const chatPlainHttp = build({ PUBLIC_CHAT_ENDPOINT: "http://relay.example.test", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
 
 test("every internal link resolves on the organisation site, at the root", () => {
   assert.deepEqual(checkSite(closed, { base: "/", site: "https://keel-agents.github.io", allowHrefPrefixes: ALLOW }), []);
@@ -69,7 +72,7 @@ test("a custom-domain build resolves and points canonical URLs at the domain", (
 });
 
 test("nothing is loaded from another site: no third-party scripts, styles, fonts or images", () => {
-  for (const dir of [closed, open, contactOpen]) {
+  for (const dir of [closed, open, contactOpen, chatOpen]) {
     for (const file of ["index.html", "capabilities/index.html", "use-cases/index.html", "releases/index.html", "contact/index.html", "privacy/index.html", "404.html", ...DOC_FILES]) {
       const html = read(dir, file);
       for (const { attr, value } of references(html)) {
@@ -521,4 +524,65 @@ test("the integrations list names the first release's editors and what is switch
   assert.ok(devin);
   assert.equal(devin[3], "off");
   assert.match(html, /id="first-release-editors"/);
+});
+
+const PAGES = ["index.html", "capabilities/index.html", "use-cases/index.html", "releases/index.html", "contact/index.html", "privacy/index.html", "404.html", ...DOC_FILES];
+
+test("the chat adds no code to any page until its endpoint and a contact address are both set", () => {
+  for (const dir of [closed, open, chatHalf, chatPlainHttp]) {
+    for (const file of PAGES) {
+      const html = read(dir, file);
+      assert.ok(!html.includes("<user-intake"), file);
+      assert.ok(!html.includes("user-intake.js"), file);
+    }
+    assert.ok(!read(dir, "privacy/index.html").includes("data-privacy-chat"));
+  }
+  assert.match(read(chatHalf, "privacy/index.html"), /collects no personal data/);
+});
+
+test("with the chat on, every page loads it from this site and the privacy page explains it", () => {
+  for (const file of PAGES) {
+    const html = read(chatOpen, file);
+    assert.match(html, /<user-intake endpoint="https:\/\/relay\.example\.test" product="keel" name="Keel" features="chat issues" privacy="\/privacy\/#chat"[^>]*><\/user-intake>/, file);
+    assert.match(html, /<script type="module" src="\/chat\/user-intake\.js"><\/script>/, file);
+  }
+  assert.deepEqual(checkSite(chatOpen, { base: "/", site: "https://keel-agents.github.io", allowHrefPrefixes: ALLOW }), []);
+  const privacy = read(chatOpen, "privacy/index.html");
+  assert.match(privacy, /id="chat"/);
+  assert.match(privacy, /data-privacy-chat/);
+  assert.match(privacy, /Anthropic/);
+  assert.match(privacy, /Confirm/);
+  assert.match(privacy, /mailto:hello@example\.test/);
+  assert.ok(!/collects no personal data/.test(privacy));
+});
+
+test("the chat widget only talks to its relay, keeps the key in the tab, and links only to this site", () => {
+  const js = fs.readFileSync(path.join(root, "public/chat/user-intake.js"), "utf8");
+  assert.equal((js.match(/innerHTML/g) ?? []).length, 1, "only the static template uses innerHTML");
+  assert.equal((js.match(/fetch\(/g) ?? []).length, 1);
+  assert.match(js, /fetch\(this\.#endpoint \+ path/);
+  assert.match(js, /credentials: "omit"/);
+  assert.ok(!/localStorage|document\.cookie|eval\(|new Function/.test(js));
+  assert.match(js, /new URL\(l\.url\)\.origin === location\.origin/);
+  assert.match(js, /"\/v1\/confirm"/);
+  assert.ok(fs.existsSync(path.join(chatOpen, "chat", "user-intake.js")));
+});
+
+test("every build writes the chat's docs index from the site's own pages", () => {
+  const index = JSON.parse(read(closed, "chat/docs-index.json"));
+  assert.equal(index.schema, 1);
+  assert.ok(index.chunks.length > 20, String(index.chunks.length));
+  for (const c of index.chunks) {
+    assert.ok(c.url.startsWith("https://keel-agents.github.io/"), c.url);
+    assert.ok(c.text.length > 0 && c.text.length <= 1500, c.url);
+    assert.ok(!/<\/?(p|div|a|span|code|li|ul|h[1-6]|section|script|style)\b/i.test(c.text), c.url);
+  }
+  assert.ok(!index.chunks.some((c) => /\/(privacy|contact)\/|404/.test(c.url)));
+  const win = index.chunks.find((c) => c.url === "https://keel-agents.github.io/docs/install/#windows");
+  assert.ok(win, "install page's Windows section");
+  assert.equal(win.title, "Install Keel");
+  const project = JSON.parse(read(projectSite, "chat/docs-index.json"));
+  assert.ok(project.chunks.every((c) => c.url.startsWith("https://keel-agents.github.io/keelyard-web/")));
+  const custom = JSON.parse(read(customDomain, "chat/docs-index.json"));
+  assert.ok(custom.chunks.every((c) => c.url.startsWith("https://keel.example.test/")));
 });

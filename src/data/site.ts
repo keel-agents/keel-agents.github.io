@@ -22,3 +22,14 @@ export const CONTACT_OPEN = CONTACT_ENDPOINT !== "" && CONTACT_EMAIL !== "";
  * A mailto link, so the site still loads nothing from anywhere else.
  */
 export const FEEDBACK_EMAIL = (import.meta.env.PUBLIC_FEEDBACK_EMAIL ?? "").trim() || CONTACT_EMAIL;
+
+/**
+ * The site chat: answers questions from these docs and lets beta testers report
+ * bugs and ideas, which become issues in a private repository once they confirm.
+ * It shows only with PUBLIC_CONTACT_EMAIL set too, so the privacy page can say
+ * where to ask about or remove what was sent. The endpoint must be https.
+ * Until then no chat code is added to any page.
+ */
+export const CHAT_ENDPOINT = (import.meta.env.PUBLIC_CHAT_ENDPOINT ?? "").trim().replace(/\/$/, "");
+export const CHAT_PRODUCT = (import.meta.env.PUBLIC_CHAT_PRODUCT ?? "").trim() || "keel";
+export const CHAT_OPEN = /^https:\/\/[^\s]+$/.test(CHAT_ENDPOINT) && CONTACT_EMAIL !== "";
