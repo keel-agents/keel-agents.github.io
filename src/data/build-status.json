@@ -1,18 +1,18 @@
 {
   "schema": 1,
   "channel": "nightly",
-  "reported_at": "2026-12-08",
-  "commit": "a1ad079",
+  "reported_at": "2026-12-12",
+  "commit": "7d6a1a8",
   "platforms": [
     {
       "id": "mac",
       "name": "macOS",
-      "build": "pass",
-      "checks": "pass",
-      "ui": "pass",
-      "cold_start_ms": 521,
-      "navigation_p50_ms": 1,
-      "slowest_page_ms": 83
+      "build": "fail",
+      "checks": "fail",
+      "ui": "fail",
+      "cold_start_ms": null,
+      "navigation_p50_ms": null,
+      "slowest_page_ms": null
     },
     {
       "id": "windows",
@@ -20,9 +20,9 @@
       "build": "pass",
       "checks": "pass",
       "ui": "pass",
-      "cold_start_ms": 1639,
+      "cold_start_ms": 1343,
       "navigation_p50_ms": 3,
-      "slowest_page_ms": 1461
+      "slowest_page_ms": 279
     }
   ]
 }
