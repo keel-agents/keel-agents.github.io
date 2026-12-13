@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
-import { FEEDBACK_EMAIL } from "../data/site";
+import { CHAT_ENDPOINT, CHAT_OPEN, CHAT_PRODUCT, FEEDBACK_EMAIL } from "../data/site";
 
 interface Props {
   title?: string;
@@ -68,5 +68,11 @@ const year = new Date().getFullYear();
         </span>
       </div>
     </footer>
+    {CHAT_OPEN && (
+      <>
+        <intake-chat endpoint={CHAT_ENDPOINT} product={CHAT_PRODUCT} name="Keel" privacy={`${base}privacy/#chat`} key-hint="Invite key from your invitation email" accent="#0E3B57"></intake-chat>
+        <script is:inline type="module" src={`${base}chat/intake-chat.js`}></script>
+      </>
+    )}
   </body>
 </html>

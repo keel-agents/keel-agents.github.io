@@ -1,15 +1,35 @@
 ---
 import Base from "../layouts/Base.astro";
-import { CONTACT_EMAIL, CONTACT_OPEN, WAITLIST_OPEN } from "../data/site";
+import { CHAT_OPEN, CONTACT_EMAIL, CONTACT_OPEN, WAITLIST_OPEN } from "../data/site";
 ---
 <Base title="Privacy" description="What this site collects and why.">
   <section class="section">
     <div class="wrap"><div class="prose">
       <h1>Privacy</h1>
       <p class="lede">This site is deliberately small: no cookies, no analytics, no third-party scripts or fonts.</p>
+      {CHAT_OPEN && (
+        <>
+          <h2 id="chat">The help chat</h2>
+          <p data-privacy-chat>
+            The chat button sends what you type to our help service, which uses Anthropic's Claude model to answer
+            from these docs. Nothing is sent until you press Send. Chats are kept for a day and then deleted.
+          </p>
+          <p>
+            If you're a beta tester and report a bug or an idea, the chat shows you the report first. Only when
+            you press Confirm is it saved as an issue in a private GitHub repository that the Keel team reads.
+            The report names you by a short tester number, not your name or email. Keys, tokens and email
+            addresses found in what you paste are removed before you see the draft. The chat from a confirmed
+            report, and any file you attach, are kept for 30 days.
+          </p>
+          <p>
+            Your invite key stays in this browser tab only and is gone when you close it. To ask about or delete
+            anything you sent, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          </p>
+        </>
+      )}
 
       <h2>What we collect</h2>
-      {WAITLIST_OPEN || CONTACT_OPEN ? (
+      {WAITLIST_OPEN || CONTACT_OPEN || CHAT_OPEN ? (
         <>
           {WAITLIST_OPEN && (
             <p>
@@ -24,12 +44,13 @@ import { CONTACT_EMAIL, CONTACT_OPEN, WAITLIST_OPEN } from "../data/site";
               your message. We use it only to answer you.
             </p>
           )}
+          {CHAT_OPEN && <p>What you type into the help chat, as described above.</p>}
           <p>We don't sell any of it or share it for anyone else's marketing.</p>
-          <p>
+          {(WAITLIST_OPEN || CONTACT_OPEN) && <p>
             The {WAITLIST_OPEN && CONTACT_OPEN ? "forms are" : "form is"} processed by a form service that stores
             submissions on our behalf. To see, correct or delete what we hold about you, email
             {" "}<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-          </p>
+          </p>}
         </>
       ) : (
         <p>Nothing. The waitlist and the contact form aren't open yet, so this site collects no personal data.</p>

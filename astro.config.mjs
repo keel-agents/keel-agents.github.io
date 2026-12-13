@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import { chatIndex } from "./scripts/chat-index.mjs";
 
 // The organisation's GitHub Pages site by default: repository `keel-agents/keel-agents.github.io`,
 // served at the root, https://keel-agents.github.io/ (the Pages quickstart layout).
@@ -15,4 +16,6 @@ export default defineConfig({
   build: { format: "directory" },
   // Tests build into separate directories so builds with different settings do not collide.
   outDir: process.env.OUT_DIR || "./dist",
+  // Writes chat/docs-index.json, the public text the site chat answers from.
+  integrations: [chatIndex()],
 });
