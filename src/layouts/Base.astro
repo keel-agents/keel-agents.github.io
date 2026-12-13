@@ -70,8 +70,8 @@ const year = new Date().getFullYear();
     </footer>
     {CHAT_OPEN && (
       <>
-        <intake-chat endpoint={CHAT_ENDPOINT} product={CHAT_PRODUCT} name="Keel" privacy={`${base}privacy/#chat`} key-hint="Invite key from your invitation email" accent="#0E3B57"></intake-chat>
-        <script is:inline type="module" src={`${base}chat/intake-chat.js`}></script>
+        <user-intake endpoint={CHAT_ENDPOINT} product={CHAT_PRODUCT} name="Keel" features="chat issues" privacy={`${base}privacy/#chat`} key-hint="Invite key from your invitation email" accent="#0E3B57"></user-intake>
+        <script is:inline type="module" src={`${base}chat/user-intake.js`}></script>
       </>
     )}
   </body>

@@ -1,14 +1,20 @@
-// intake-chat: a help chat for a product's website. Self-hosted, no
-// dependencies, loads nothing from other sites. It talks only to the relay
-// named in its endpoint attribute, and only after the visitor presses Send.
-// Reports are filed only when the tester presses Confirm on the draft.
+// user-intake: a help chat for a product's website, from user-intake-kit.
+// Self-hosted, no dependencies, loads nothing from other sites. It talks only
+// to the relay named in its endpoint attribute, and only after the visitor
+// presses Send.
 //
-//   <intake-chat endpoint="https://relay.example" product="acme" name="Acme"
-//                privacy="/privacy/#chat"></intake-chat>
-//   <script type="module" src="/intake-chat.js"></script>
+// Chat intake (the default) answers questions. With features="chat issues"
+// (and issue intake on at the relay) it also helps people report problems:
+// the assistant checks the docs and code, shows its findings, and drafts a
+// report that is filed only when the person presses Confirm.
 //
-// Optional attributes: greeting, key-hint (where testers find their invite key),
-// accent (a CSS colour for the button and header).
+//   <user-intake endpoint="https://relay.example" product="acme" name="Acme"
+//                privacy="/privacy/#chat"></user-intake>
+//   <script type="module" src="/user-intake.js"></script>
+//
+// Optional attributes: features ("chat" or "chat issues"), greeting, key-hint
+// (where testers find their invite key), accent (a CSS colour for the button
+// and header).
 
 const STYLE = `
 :host { --accent: #0e3b57; position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -55,11 +61,19 @@ textarea { flex: 1; resize: none; min-height: 2.4rem; max-height: 8rem; }
 `;
 
 const ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 13.5c1.8 1.3 5.2 1.3 7 0"/></svg>`;
-const STORE = "intake-chat:";
+const STORE = "user-intake:";
 const TYPES = { bug: "Bug", feature: "Improvement", question: "Question", "docs-gap": "Docs gap" };
 const ACCEPT = "image/png,image/jpeg,image/webp,text/plain,application/json";
 
-class IntakeChat extends HTMLElement {
+const VERDICTS = {
+  "likely-bug": "Looks like a bug",
+  "works-as-designed": "Works as designed",
+  "docs-gap": "The docs don't cover this",
+  "needs-info": "Need a bit more to go on",
+  unclear: "Couldn't tell yet",
+};
+
+class UserIntake extends HTMLElement {
   #root; #panel; #log; #input; #fab; #files; #busy = false; #pending = [];
 
   connectedCallback() {
@@ -86,10 +100,10 @@ class IntakeChat extends HTMLElement {
     this.#files = this.#root.querySelector(".files");
     const name = this.getAttribute("name") || "this product";
     this.#root.querySelector("#t").textContent = this.getAttribute("name") ? `${name} help` : "Help";
-    this.#fab.setAttribute("aria-label", `Ask about ${name} or report a bug`);
     const accent = this.getAttribute("accent");
     if (accent && CSS.supports("color", accent)) this.style.setProperty("--accent", accent);
     const file = this.#root.querySelector("input[type=file]");
+    this.#applyFeatures();
 
     this.#fab.addEventListener("click", () => this.#toggle());
     this.#root.querySelector(".x").addEventListener("click", () => this.#toggle(false));
@@ -101,6 +115,20 @@ class IntakeChat extends HTMLElement {
     });
     this.#root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !this.#panel.hidden) { e.stopPropagation(); this.#toggle(false); } });
     this.#intro();
+  }
+
+  // The page says which features it expects; the relay's answer wins once known.
+  get #issues() {
+    const known = this.#get("features");
+    return (known ?? this.getAttribute("features") ?? "chat").split(/[\s,]+/).includes("issues");
+  }
+
+  #applyFeatures() {
+    const issues = this.#issues;
+    this.#root.querySelector(".attach").hidden = !issues;
+    this.#input.placeholder = issues ? "Ask a question or describe a problem" : "Ask a question";
+    const name = this.getAttribute("name") || "this product";
+    this.#fab.setAttribute("aria-label", issues ? `Ask about ${name} or report a problem` : `Ask about ${name}`);
   }
 
   get #endpoint() { return (this.getAttribute("endpoint") || "").replace(/\/$/, ""); }
@@ -116,7 +144,10 @@ class IntakeChat extends HTMLElement {
 
   #intro() {
     const name = this.getAttribute("name") || "this product";
-    this.#add("bot", this.getAttribute("greeting") || `Hi! Ask me anything about ${name}, or tell me about a bug or an idea and I'll write it up for the team.`);
+    const issues = this.#issues;
+    this.#add("bot", this.getAttribute("greeting") || (issues
+      ? `Hi! Ask me anything about ${name}. If something isn't working, tell me and I'll look into it before we write it up for the team.`
+      : `Hi! Ask me anything about ${name}.`));
     const note = this.#add("note", "");
     note.append("Messages go to our assistant. ");
     const a = document.createElement("a");
@@ -125,13 +156,16 @@ class IntakeChat extends HTMLElement {
     a.style.color = "var(--link)";
     note.append(a);
     const chips = this.#el("div", "chips");
-    for (const [label, text] of [["Ask a question", ""], ["Report a bug", "I found a bug: "], ["Suggest an improvement", "I have an idea: "]]) {
+    const options = issues
+      ? [["Ask a question", ""], ["Something isn't working", "Something isn't working: "], ["Suggest an improvement", "I have an idea: "]]
+      : [];
+    for (const [label, text] of options) {
       const b = this.#el("button", "chip", label);
       b.type = "button";
       b.addEventListener("click", () => { this.#input.value = text; this.#input.focus(); });
       chips.append(b);
     }
-    this.#log.append(chips);
+    if (options.length) this.#log.append(chips);
   }
 
   #el(tag, cls, text) {
@@ -183,10 +217,12 @@ class IntakeChat extends HTMLElement {
       wait.remove();
       if (status !== 200) { this.#add("err", this.#problem(status, data.error)); return; }
       if (data.session) this.#set("session", data.session);
+      if (Array.isArray(data.features)) { this.#set("features", data.features.join(" ")); this.#applyFeatures(); }
       this.#pending = [];
       this.#showFiles();
       const m = this.#add("bot", data.reply || "");
       this.#sources(m, data.links);
+      if (data.findings) this.#findings(data.findings);
       if (data.draft) this.#draft(data.draft);
     } catch {
       wait.remove();
@@ -211,6 +247,29 @@ class IntakeChat extends HTMLElement {
       ul.append(li);
     }
     m.append(ul);
+  }
+
+  #findings(f) {
+    const card = this.#el("div", "card");
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-label", "What I found");
+    card.append(this.#el("h3", "", VERDICTS[f.verdict] || "What I found"));
+    card.append(this.#el("p", "", f.summary || ""));
+    const dl = this.#el("dl");
+    const row = (k, v) => { if (v) { dl.append(this.#el("dt", "", k), this.#el("dd", "", v)); } };
+    row("Expected", f.expected);
+    row("What you saw", f.observed);
+    row("Likely cause", f.cause);
+    row("Workaround", f.workaround);
+    row("How sure", f.confidence);
+    card.append(dl);
+    if (Array.isArray(f.references) && f.references.length) {
+      const ul = this.#el("ul", "sources");
+      for (const r of f.references.slice(0, 10)) ul.append(this.#el("li", "", `${r.path}${r.lines ? `:${r.lines}` : ""}: ${r.note || ""}`));
+      card.append(ul);
+    }
+    this.#log.append(card);
+    this.#log.scrollTop = this.#log.scrollHeight;
   }
 
   #draft(draft) {
@@ -330,4 +389,4 @@ class IntakeChat extends HTMLElement {
   }
 }
 
-if (!customElements.get("intake-chat")) customElements.define("intake-chat", IntakeChat);
+if (!customElements.get("user-intake")) customElements.define("user-intake", UserIntake);

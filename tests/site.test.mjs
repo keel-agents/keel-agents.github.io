@@ -532,8 +532,8 @@ test("the chat adds no code to any page until its endpoint and a contact address
   for (const dir of [closed, open, chatHalf, chatPlainHttp]) {
     for (const file of PAGES) {
       const html = read(dir, file);
-      assert.ok(!html.includes("<intake-chat"), file);
-      assert.ok(!html.includes("intake-chat.js"), file);
+      assert.ok(!html.includes("<user-intake"), file);
+      assert.ok(!html.includes("user-intake.js"), file);
     }
     assert.ok(!read(dir, "privacy/index.html").includes("data-privacy-chat"));
   }
@@ -543,8 +543,8 @@ test("the chat adds no code to any page until its endpoint and a contact address
 test("with the chat on, every page loads it from this site and the privacy page explains it", () => {
   for (const file of PAGES) {
     const html = read(chatOpen, file);
-    assert.match(html, /<intake-chat endpoint="https:\/\/relay\.example\.test" product="keel" name="Keel" privacy="\/privacy\/#chat"[^>]*><\/intake-chat>/, file);
-    assert.match(html, /<script type="module" src="\/chat\/intake-chat\.js"><\/script>/, file);
+    assert.match(html, /<user-intake endpoint="https:\/\/relay\.example\.test" product="keel" name="Keel" features="chat issues" privacy="\/privacy\/#chat"[^>]*><\/user-intake>/, file);
+    assert.match(html, /<script type="module" src="\/chat\/user-intake\.js"><\/script>/, file);
   }
   assert.deepEqual(checkSite(chatOpen, { base: "/", site: "https://keel-agents.github.io", allowHrefPrefixes: ALLOW }), []);
   const privacy = read(chatOpen, "privacy/index.html");
@@ -557,7 +557,7 @@ test("with the chat on, every page loads it from this site and the privacy page 
 });
 
 test("the chat widget only talks to its relay, keeps the key in the tab, and links only to this site", () => {
-  const js = fs.readFileSync(path.join(root, "public/chat/intake-chat.js"), "utf8");
+  const js = fs.readFileSync(path.join(root, "public/chat/user-intake.js"), "utf8");
   assert.equal((js.match(/innerHTML/g) ?? []).length, 1, "only the static template uses innerHTML");
   assert.equal((js.match(/fetch\(/g) ?? []).length, 1);
   assert.match(js, /fetch\(this\.#endpoint \+ path/);
@@ -565,7 +565,7 @@ test("the chat widget only talks to its relay, keeps the key in the tab, and lin
   assert.ok(!/localStorage|document\.cookie|eval\(|new Function/.test(js));
   assert.match(js, /new URL\(l\.url\)\.origin === location\.origin/);
   assert.match(js, /"\/v1\/confirm"/);
-  assert.ok(fs.existsSync(path.join(chatOpen, "chat", "intake-chat.js")));
+  assert.ok(fs.existsSync(path.join(chatOpen, "chat", "user-intake.js")));
 });
 
 test("every build writes the chat's docs index from the site's own pages", () => {
