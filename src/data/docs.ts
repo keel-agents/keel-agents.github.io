@@ -20,6 +20,14 @@ export interface DocPage {
  */
 export const NEXT_RELEASE = "a later build";
 
+/**
+ * What an item merged on core's, pro's or the dashboard's main since the
+ * current tester build is promised for. It is built and tested, but no tester
+ * has it until the next beta is tagged, so it is not "In Keel today". When
+ * that beta is out, mark these available and move them off the What's next page.
+ */
+export const NEXT_BETA = "the next beta build";
+
 export const DOCS: DocPage[] = [
   { slug: "", title: "Overview", summary: "What Keel is, what the first release contains, and where to start." },
   { slug: "install", title: "Install", summary: "Prerequisites and installing the desktop app on macOS and Windows." },
@@ -30,4 +38,5 @@ export const DOCS: DocPage[] = [
   { slug: "mcp", title: "MCP connectors", summary: "How Keel reaches GitHub, Jira and the rest over MCP, and how every call is recorded." },
   { slug: "troubleshooting", title: "Troubleshooting", summary: "Fixes for the problems people meet first." },
   { slug: "faq", title: "FAQ", summary: "Short answers to the common questions." },
+  { slug: "whats-next", title: "What's next", summary: "What is built for the next beta, and what is planned after it." },
 ];

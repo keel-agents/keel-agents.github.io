@@ -2,6 +2,8 @@
 /*
  * Checked against keelyard: README.md, admin/features.py, context/targets.py, context/server.py,
  * tracker.py, payload_store.py (off unless switched on), LICENSE (Apache-2.0), addons/ (paid add-ons).
+ * Add-ons (Dec 13): keel-agents/core main, agentic_cli/addons.py and builtin_addons/ (free, in core);
+ * keel-agents/pro (paid). Editors: core main, context/editors.py (Zed, JetBrains, after v0.1.0-beta.4).
  */
 import Docs from "../../layouts/Docs.astro";
 
@@ -16,7 +18,7 @@ const faqs: { id: string; q: string; a: string }[] = [
   {
     id: "editors",
     q: "Which editors and agents does the first release support?",
-    a: "VS Code with GitHub Copilot, and Google Antigravity. The context server speaks MCP, so other MCP clients can connect to it too, but these two are the ones we set up and test for the first release.",
+    a: "VS Code with GitHub Copilot, and Google Antigravity. The context server speaks MCP, so other MCP clients can connect to it too, but these two are the ones we set up and test for the first release. The next beta adds Zed and JetBrains IDEs to the setup command, which pass Keel on to the ACP agents they run.",
   },
   {
     id: "model",
@@ -51,7 +53,12 @@ const faqs: { id: string; q: string; a: string }[] = [
   {
     id: "open-source",
     q: "Is it open source?",
-    a: "Keel's core is open source under the Apache 2.0 licence, and goes public at the public alpha. Paid add-ons are separate and are not part of the core.",
+    a: "Keel's core is open source under the Apache 2.0 licence, and goes public at the public alpha. Free add-ons, such as OpenTelemetry export, ship in the core, switched off until you turn them on. Paid add-ons, starting with the skill drift monitor, are separate, need a Keel Pro licence, and aren't in the beta app.",
+  },
+  {
+    id: "next",
+    q: "What's coming next?",
+    a: "What is built for the next beta, and what is planned after it, is listed on the What's next page.",
   },
   {
     id: "cost",

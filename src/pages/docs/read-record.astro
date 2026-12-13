@@ -3,9 +3,12 @@
  * Checked against keelyard: agentic-cli/src/agentic_cli/retrieval.py (the five outcomes, the
  * registered schemes, one row per fetch), tracing.py, tracker.py (tracker.db),
  * context/server.py (session rows, `auto` sessions, MAX_TEXT_CHARS) and docs/KEELTRACE.md.
+ * The next-build sections: keel-agents/core main 53efdc0, CHANGELOG.md [Unreleased], docs/CONTEXT_MCP.md
+ * (masking, access rules, injection flags), commands/context.py (verify, flagged, scan) and docs/OTEL.md.
  */
 import Docs from "../../layouts/Docs.astro";
 import Status from "../../components/Status.astro";
+import { NEXT_BETA } from "../../data/docs";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
@@ -95,7 +98,7 @@ const schemes = [
     the record can't see it. Ask the agent to read through Keel's tools to have it recorded.
   </p>
 
-  <h2 id="sessions">Sessions and outcomes</h2>
+  <h2 id="session-rows">Sessions and outcomes</h2>
   <div class="status-line"><Status status="available" /></div>
   <p>
     Each session also has one row of its own: the editor that opened it, its workspace, when it started and last
@@ -107,5 +110,57 @@ const schemes = [
     Several editors, the app and the command line can write to the record at the same time. Readers don't hold
     up writers, and a write waits for its turn rather than being lost. If your home folder is on a network share,
     set <code>KEEL_TRACKER_JOURNAL=delete</code>.
+  </p>
+  <h2 id="next">Coming in the next beta</h2>
+  <p>
+    These are built and merged, and reach testers with the next beta build. The build you have doesn't do them
+    yet.
+  </p>
+
+  <h3 id="masking">Secrets masked before the agent sees them</h3>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    Keys, tokens, passwords, connection strings and <code>.env</code> values are replaced with
+    <code>&lt;masked:kind&gt;</code> on your computer, before the context server hands text to an agent. It is
+    always on. The row records which kinds were masked, never the values.
+  </p>
+
+  <h3 id="access">Which agent may read what</h3>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    A policy file, <code>~/.keel/access-policy.yaml</code>, says which addresses each agent may read. Deny wins, and a
+    refused read is recorded with the rule that refused it. With no file, nothing changes.
+    <code>keel mcp policy init</code> writes a starting file, <code>keel mcp policy check</code> tests a read against
+    it, and <code>keel mcp serve --agent</code> pins the name a session is checked under.
+  </p>
+
+  <h3 id="flags">Text that tries to instruct the agent</h3>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    Before text or a search snippet is served, a local check flags text that tries to give the agent orders:
+    overriding its instructions, fake system or tool turns, asking it to hide things from you or send secrets out,
+    and invisible characters. No model is called. By default the text is still served, marked as data with the
+    findings; an access rule can refuse it instead. The row records what was flagged and where.
+    <code>keel context flagged</code> lists flagged reads, and <code>keel context scan</code> checks a file without
+    serving it.
+  </p>
+
+  <h3 id="verify">Proof the record wasn't changed</h3>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    Each row is sealed as it is written onto a SHA-256 hash chain. <code>keel context verify</code> walks the chain
+    and names the first row that was changed, removed or reordered. It prints an anchor; keep that somewhere else
+    and pass it back with <code>--anchor</code>, and it also catches a record rebuilt from scratch.
+    <code>--session</code> checks one session. Rows written before the upgrade are sealed when you upgrade, and say
+    so.
+  </p>
+
+  <h3 id="otel">Sending the record to OpenTelemetry</h3>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    A free add-on, off until an admin turns it on, sends reads, model calls, session outcomes and evaluation scores
+    to your own OpenTelemetry collector as GenAI spans. Nothing is sent until you give it a file or a collector
+    address, and no prompt, answer or document text is ever sent. Switch it on with
+    <code>keel addon enable otel-export</code>.
   </p>
 </Docs>
