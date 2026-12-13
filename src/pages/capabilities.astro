@@ -8,6 +8,7 @@ const verifiedOn = new Date(`${VERIFICATION.date}T00:00:00Z`).toLocaleDateString
 const counted = CAPABILITIES.flatMap((c) => c.features);
 const verifiedCount = counted.filter((f) => f.verified).length;
 const offCount = counted.filter((f) => f.offByDefault).length;
+const paidCount = counted.filter((f) => f.paidAddon).length;
 ---
 <Base title="Capabilities" description="Everything Keel does today: context lifecycle, knowledge, agent building, skills, MCP, governance, governed builds, watchers, evaluation and tracing.">
   <section class="hero">
@@ -24,6 +25,12 @@ const offCount = counted.filter((f) => f.offByDefault).length;
         app or with <code>keel admin features</code>. Beta testers won't see them by default.
         <a href={`${base}docs/`}>The docs</a> cover what the first release contains.
       </p>
+      {paidCount > 0 && (
+        <p class="notice small" id="paid">
+          <span class="badge planned">Paid add-on</span> {paidCount} features marked this way are part of a paid
+          add-on, the skill drift monitor, not the open-source core. The beta app doesn't include them.
+        </p>
+      )}
       <p class="notice small" id="verified">
         <span class="badge available">Verified</span> means the feature passed Keel's end-to-end tests on every
         surface it offers (command line, API, dashboard) on <time datetime={VERIFICATION.date}>{verifiedOn}</time>.
@@ -62,6 +69,9 @@ const offCount = counted.filter((f) => f.offByDefault).length;
               )}
               {f.offByDefault && (
                 <p class="small" data-off={f.id}><span class="badge off">Off in beta-1</span></p>
+              )}
+              {f.paidAddon && (
+                <p class="small" data-paid={f.id}><span class="badge planned">Paid add-on</span></p>
               )}
             </li>
           ))}

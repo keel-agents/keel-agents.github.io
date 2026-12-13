@@ -1,8 +1,12 @@
 [
+  "acp",
+  "addon",
   "admin",
+  "agent",
   "context",
   "docs",
   "doctor",
   "domain",
+  "eval",
   "mcp"
 ]

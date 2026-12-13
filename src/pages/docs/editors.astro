@@ -8,6 +8,7 @@
 import Docs from "../../layouts/Docs.astro";
 import Status from "../../components/Status.astro";
 import { EDITOR_TARGETS, ENGINE } from "../../data/editors";
+import { NEXT_BETA } from "../../data/docs";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
@@ -15,6 +16,8 @@ const inApp = `keel mcp setup --check`;
 const macFull = `${ENGINE.mac} cli mcp setup --check`;
 // PowerShell spelling of the default Windows engine path.
 const winFull = `& "${ENGINE.windows.replace("%LOCALAPPDATA%", "$env:LOCALAPPDATA")}" cli mcp setup --check`;
+const today = EDITOR_TARGETS.filter((t) => !t.nextBuild);
+const next = EDITOR_TARGETS.filter((t) => t.nextBuild);
 const vscode = EDITOR_TARGETS.find((t) => t.id === "vscode")!;
 const vscodeEntry = JSON.stringify({ [vscode.key]: { keel: vscode.entry } }, null, 2);
 const tools = [
@@ -75,13 +78,13 @@ const tools = [
     <table>
       <thead><tr><th>Editor</th><th>User settings</th><th>One repository</th></tr></thead>
       <tbody>
-        {EDITOR_TARGETS.map((t) => (
+        {today.map((t) => (
           <tr><td>{t.name}</td><td><code>{t.userFile}</code></td><td><code>{t.workspaceFile}</code></td></tr>
         ))}
       </tbody>
     </table>
   </div>
-  {EDITOR_TARGETS.filter((t) => t.note).map((t) => <p class="notice small">{t.note}</p>)}
+  {today.filter((t) => t.note).map((t) => <p class="notice small">{t.note}</p>)}
 
   <h3 id="setup-options">Other options</h3>
   <ul>
@@ -100,6 +103,43 @@ const tools = [
     <code>env</code> settings keep the engine's output in UTF-8 on Windows.
   </p>
   <pre><code>{vscodeEntry}</code></pre>
+
+  <h2 id="zed-jetbrains">Zed and JetBrains</h2>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    Zed and JetBrains IDEs run outside coding agents, such as Claude, Codex, Gemini CLI and Copilot CLI, over the
+    Agent Client Protocol (ACP), and hand those agents the MCP servers set up in the editor. One <code>keel</code>
+    entry in the editor then reaches every agent you run from it, with no change to the agent. The next beta adds
+    both to <code>keel mcp setup</code>:
+  </p>
+  <ul>
+    {next.map((t) => (
+      <li>
+        <strong>{t.name}:</strong>{" "}
+        {t.manual
+          ? <>Keel prints the entry for you to paste into Settings, Tools, AI Assistant, Model Context Protocol, because where AI Assistant keeps its servers isn't documented. It says so if the hand-off to ACP agents is switched off.</>
+          : <>the entry goes under <code>{t.key}</code> in <code>{t.userFile}</code>, or <code>{t.workspaceFile}</code> with <code>--workspace</code>. Comments in the file are kept.{t.note && <> {t.note}</>}</>}
+      </li>
+    ))}
+  </ul>
+  <p>
+    <code>keel mcp setup</code> with no editor named includes them only when they are installed. Zed's hand-off was
+    checked in Zed's source; JetBrains' has not yet been tried in the IDE itself.
+  </p>
+
+  <h2 id="acp-proxy">Any ACP agent, through <code>keel acp proxy</code></h2>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    For an editor that doesn't pass its MCP servers on, <code>keel acp proxy</code> sits on the pipe between the
+    editor and the agent instead: put <code>keel acp proxy -- &lt;agent command&gt;</code> where the agent's
+    command goes. It adds Keel's context server to each session, can open a new session's first prompt with a
+    brief (<code>--brief</code>), and notes the files the agent says it read. Everything else passes through
+    unchanged.
+  </p>
+  <p class="notice small">
+    This is an early version. What it notes goes to its own file, not yet into the read record, and agents differ
+    in how many of their reads they report. A full proxy, with those reads in the record, comes later.
+  </p>
 
   <h2 id="extension">VS Code extension</h2>
   <div class="status-line"><Status status="planned" /></div>

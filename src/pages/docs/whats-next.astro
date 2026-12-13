@@ -1,0 +1,105 @@
+---
+/*
+ * What is built for the next beta and what is planned after it, in one place.
+ *
+ * "Next beta": merged on main after the tester build in downloads.json, checked on Dec 13 2026 against
+ * keel-agents/core main 53efdc0 (CHANGELOG.md [Unreleased]), keel-agents/pro main 0da73c8
+ * (CHANGELOG.md [Unreleased]) and keel-agents/dashboard main 2e418b7 (CHANGELOG.md [Unreleased], c32e4d7).
+ * None of it is in v0.1.0-beta.4. When the next beta is tagged, mark these available on their own pages
+ * and take this section down to what is still unreleased.
+ *
+ * "Later": no date, from releases.ts (launch plan), integrations.ts (planned integrations), beta.ts (not in
+ * this beta) and the planned items on the editors, architecture and MCP pages. No prices (README).
+ */
+import Docs from "../../layouts/Docs.astro";
+import Status from "../../components/Status.astro";
+import { NEXT_BETA } from "../../data/docs";
+import { DOWNLOADS } from "../../data/downloads";
+import { GROUPS } from "../../data/integrations";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const testerBuild = DOWNLOADS.tag ? DOWNLOADS.tag.replace(/^v/, "") : null;
+const plannedIntegrations = GROUPS.map((g) => ({ title: g.title, names: g.items.filter((i) => i.status === "planned").map((i) => i.name) }))
+  .filter((g) => g.names.length > 0);
+---
+<Docs slug="whats-next" title="What's next" description="What is built and waiting for Keel's next beta build, and what is planned after it.">
+  <p class="lede">
+    Everything here is either built and waiting for the next beta build, or planned with no date yet. Nothing on
+    this page is in the build you have{testerBuild && <> (Keel {testerBuild})</>}.
+  </p>
+
+  <h2 id="next-beta">Built for the next beta</h2>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    These are merged and tested. They reach testers when the next beta is tagged, and the
+    <a href={`${base}releases/#beta`}>Releases page</a> will list them then.
+  </p>
+
+  <h3 id="next-context">Context and the read record</h3>
+  <ul>
+    <li><strong>Secrets masked</strong> before the context server hands text to an agent, on your computer. <a href={`${base}docs/read-record/#masking`}>More</a>.</li>
+    <li><strong>Per-agent access rules:</strong> a policy file says which addresses each agent may read, and refused reads are recorded. <a href={`${base}docs/read-record/#access`}>More</a>.</li>
+    <li><strong>Injection flags:</strong> text that tries to give the agent orders is flagged, or refused if a rule says so. <a href={`${base}docs/read-record/#flags`}>More</a>.</li>
+    <li><strong>A tamper-evident read record:</strong> rows are sealed onto a hash chain, and <code>keel context verify</code> finds the first changed row. <a href={`${base}docs/read-record/#verify`}>More</a>.</li>
+  </ul>
+
+  <h3 id="next-editors">Editors and agents</h3>
+  <ul>
+    <li><strong>Zed and JetBrains</strong> in <code>keel mcp setup</code>, so every ACP agent run from them gets Keel. JetBrains hasn't been tried in the IDE yet. <a href={`${base}docs/editors/#zed-jetbrains`}>More</a>.</li>
+    <li><strong>An early <code>keel acp proxy</code></strong> that puts Keel between any editor and an ACP agent. <a href={`${base}docs/editors/#acp-proxy`}>More</a>.</li>
+  </ul>
+
+  <h3 id="next-addons">Add-ons, free and paid</h3>
+  <ul>
+    <li><strong>Add-on switches:</strong> <code>keel addon list</code> shows each add-on, whether it is free or paid, and whether it is on. An admin switches one with <code>keel addon enable</code> or in the app's Admin window, under Add-ons.</li>
+    <li><strong>Two free add-ons in the open-source core</strong>, both off until switched on: OpenTelemetry export (<a href={`${base}docs/read-record/#otel`}>more</a>), and a local model judge that scores evaluations with a model on your own machine.</li>
+    <li><strong>Keel Pro licences:</strong> paid add-ons check for a licence file before they load, offline. <code>keel addon licence status</code> shows yours. During the beta a paid add-on without a licence still runs, with a warning. Licences aren't on sale yet, and the beta app carries no paid add-ons.</li>
+  </ul>
+
+  <h3 id="next-agents">Agent builder</h3>
+  <p class="small"><span class="badge off">Off by default</span> An admin turns the agent builder on; testers aren't asked to try it.</p>
+  <ul>
+    <li><strong>Agents speak A2A 1.0</strong> on the official SDK, with an Agent Card built from <code>agent.yaml</code>.</li>
+    <li><strong>Checks on who calls an agent:</strong> callers are named by tokens, the access policy decides who may call which agent, secrets are masked both ways and every call is recorded. Off until set to audit or enforce.</li>
+    <li><strong>Remote agents and sub-agents:</strong> <code>keel agent remote add</code> lists an outside A2A agent in <code>agent.yaml</code> by its Agent Card, and calls to it go through the same checks.</li>
+    <li><strong>Shared models and data sources:</strong> an agent names a model and data sources from Keel's lists by reference, so a rename doesn't break it, and every part on the project canvas is picked from a list.</li>
+  </ul>
+
+  <h3 id="next-evaluation">Evaluation</h3>
+  <p class="small"><span class="badge off">Off by default</span> An admin turns evaluation on.</p>
+  <ul>
+    <li><strong>Offline, honest scores:</strong> evaluations run end to end with a local judge, and a score that couldn't be measured is reported as not scored instead of made up.</li>
+    <li><strong>Any agent over A2A:</strong> <code>keel eval run agent</code> can ask the agent under test through its A2A endpoint.</li>
+    <li><strong>Scores from traces:</strong> <code>keel eval trace</code> scores an agent from an OpenTelemetry trace file.</li>
+    <li><strong>An eval gate on Keel's own changes:</strong> <code>keel eval gate</code> replays 24 recorded tasks against the context server offline, and flags a change that weakens access rules, masking or outcomes, or serves many more tokens.</li>
+  </ul>
+
+  <h3 id="next-speed">Speed</h3>
+  <ul>
+    <li><strong>The command line starts in about 40% of the time</strong> it took, because each command group loads only when it runs.</li>
+    <li><strong>A faster first launch on Windows</strong>, a watchdog that logs anything that holds up the app, and speed limits that every build is checked against.</li>
+  </ul>
+
+  <h2 id="later">Planned after that</h2>
+  <div class="status-line"><Status status="planned" /></div>
+  <p>With no date yet, unless one is given.</p>
+  <ul>
+    <li><strong>A signed Mac build.</strong> The Mac build is on hold until Keel is signed and notarized by Apple; the first testers are on Windows.</li>
+    <li><strong>GitHub and GitLab:</strong> onboarding their repositories, and bringing issues and pull requests into a brief.</li>
+    <li><strong>A VS Code extension</strong> that sets Keel up for you. Until then, <code>keel mcp setup</code> does it. <a href={`${base}docs/editors/#extension`}>More</a>.</li>
+    <li><strong>A full ACP proxy</strong>, with the reads it sees in the read record.</li>
+    <li><strong>Keel's own connectors inside the desktop app</strong>, connectors that sign in through your browser, and importing connectors from public MCP registries. <a href={`${base}docs/mcp/#later`}>More</a>.</li>
+    <li><strong>The context server over HTTP</strong> from the app's own backend, so an editor can use the engine the app already runs.</li>
+    <li><strong>Paid add-ons in the app</strong>, starting with the skill drift monitor (skill trials, a model judge and promoting a skill back to the shared registry), and a way to buy a Keel Pro licence.</li>
+    <li><strong>Signed installers and automatic updates</strong> for macOS and Windows, planned for version 1.0. <a href={`${base}releases/#plan`}>The launch plan</a> has the dates.</li>
+  </ul>
+
+  {plannedIntegrations.length > 0 && (
+    <>
+      <h3 id="later-integrations">Integrations on the roadmap</h3>
+      <ul>
+        {plannedIntegrations.map((g) => <li><strong>{g.title}:</strong> {g.names.join(", ")}.</li>)}
+      </ul>
+    </>
+  )}
+</Docs>

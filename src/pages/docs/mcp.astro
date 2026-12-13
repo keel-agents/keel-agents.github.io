@@ -4,7 +4,8 @@
  * (CATALOG, resolve_secret, find_session, Recorder), mcp/official.py (vendors' own servers),
  * mcp_tool_client.py (connector_target: a URL you set, else the local process; no Docker
  * fallback), tracing.py and commands/mcp.py; keel-agents/dashboard main
- * (services/mcp_service.py, pages/MCPServers.tsx). The desktop app doesn't bundle
+ * (services/mcp_service.py, pages/MCPServers.tsx). Kaggle and `keel mcp official`: core v0.1.0-beta.4
+ * (mcp/official.py). OpenTelemetry export: core main 53efdc0, builtin_addons/otel_export, docs/OTEL.md. The desktop app doesn't bundle
  * keel-agents/mcp-catalog, so Keel's own connector programs aren't in the tester build.
  * The diagram is src/components/diagrams/Connectors.astro and carries the same routes.
  */
@@ -75,6 +76,11 @@ const rowFields = [
     that signs people in only with OAuth in the editor is reached by the editor directly, so Keel can't record
     those calls.
   </p>
+  <p>
+    <code>keel mcp official</code> lists the ones Keel knows: GitHub, GitLab, Atlassian (Jira and Confluence), Glean
+    and Kaggle. <code>keel mcp add --official kaggle</code> registers Kaggle's server for competitions, datasets,
+    notebooks and models, with a token from <code>KAGGLE_API_TOKEN</code>.
+  </p>
 
   <h2 id="tokens">Where tokens come from</h2>
   <div class="status-line"><Status status="available" /></div>
@@ -143,7 +149,12 @@ const rowFields = [
   <h2 id="later">Later</h2>
   <p>
     With no date yet: Keel's connectors inside the desktop app, a manifest for each connector so registries can
-    list it, remote connectors that sign in through your browser, importing connectors from public MCP registries,
-    and sending the record to an OpenTelemetry collector.
+    list it, remote connectors that sign in through your browser, and importing connectors from public MCP
+    registries.
+  </p>
+  <p>
+    Sending the record to an OpenTelemetry collector is built, as a free add-on, and comes with the next beta. See
+    <a href={`${base}docs/read-record/#otel`}>The read record</a>. Everything planned is on
+    <a href={`${base}docs/whats-next/`}>What's next</a>.
   </p>
 </Docs>

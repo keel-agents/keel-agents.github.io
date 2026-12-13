@@ -1,7 +1,17 @@
 {
   "schema": 1,
-  "version": "0.1.0",
+  "version": "0.1.0-beta.4",
   "groups": [
+    {
+      "name": "acp",
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "name": "addon",
+      "feature": null,
+      "on_by_default": true
+    },
     {
       "name": "admin",
       "feature": null,
@@ -123,6 +133,11 @@
       "on_by_default": true
     },
     {
+      "name": "model",
+      "feature": null,
+      "on_by_default": true
+    },
+    {
       "name": "product",
       "feature": "context_manager",
       "on_by_default": true
@@ -154,6 +169,105 @@
     }
   ],
   "commands": [
+    {
+      "path": "acp proxy",
+      "summary": "Run an ACP agent through Keel: `keel acp proxy [options] -- <agent command>`.",
+      "options": [
+        "--brief",
+        "--client",
+        "--engine",
+        "--log",
+        "--no-keel-server"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "addon disable",
+      "summary": "Switch one or more add-ons off (admin only).",
+      "options": [],
+      "arguments": [
+        "addon_id"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "addon enable",
+      "summary": "Switch one or more add-ons on (admin only).",
+      "options": [],
+      "arguments": [
+        "addon_id"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "addon info",
+      "summary": "Show one add-on: what it adds, needs and switches on.",
+      "options": [],
+      "arguments": [
+        "addon_id"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "addon install",
+      "summary": "Install an add-on's dependencies with pip (admin only).",
+      "options": [
+        "--dry-run",
+        "--yes",
+        "-y"
+      ],
+      "arguments": [
+        "addon_id"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "addon licence install",
+      "summary": "Check a Keel Pro licence file and install it (admin only).",
+      "options": [],
+      "arguments": [
+        "file"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "addon licence remove",
+      "summary": "Remove this install's Keel Pro licence (admin only).",
+      "options": [
+        "--yes",
+        "-y"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "addon licence status",
+      "summary": "Show this install's Keel Pro licence.",
+      "options": [
+        "--json"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "addon list",
+      "summary": "List add-ons, their tier and whether each is on.",
+      "options": [
+        "--json"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
     {
       "path": "admin assign-role",
       "summary": "Assign roles to a user (overrides SSO-derived roles).",
@@ -320,6 +434,254 @@
       "on_by_default": true
     },
     {
+      "path": "agent a2a-callers add",
+      "summary": "",
+      "options": [
+        "--replace"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent a2a-callers list",
+      "summary": "List the callers that have a token (names and dates, never tokens).",
+      "options": [],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent a2a-callers remove",
+      "summary": "Revoke a caller's token. Its calls are anonymous from the next one on.",
+      "options": [],
+      "arguments": [
+        "name"
+      ],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent add",
+      "summary": "",
+      "options": [
+        "--domain",
+        "--force",
+        "--list-types",
+        "--path",
+        "--project",
+        "--type",
+        "-P",
+        "-d",
+        "-p",
+        "-t"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent card",
+      "summary": "",
+      "options": [
+        "--path",
+        "--url",
+        "-p"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent import",
+      "summary": "",
+      "options": [
+        "--force",
+        "--from-git",
+        "--install",
+        "--name",
+        "--path",
+        "--ref",
+        "-n"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent list",
+      "summary": "List agents available in a project.",
+      "options": [
+        "--path",
+        "-p"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent logs",
+      "summary": "",
+      "options": [
+        "--name",
+        "--tail",
+        "-n",
+        "-t"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent register",
+      "summary": "",
+      "options": [
+        "--jira",
+        "--name",
+        "--no-jira",
+        "--path",
+        "--target",
+        "-n",
+        "-p",
+        "-t"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent remote add",
+      "summary": "Add an outside agent to agent.yaml by its A2A card URL.",
+      "options": [
+        "--as",
+        "--description",
+        "--fetch",
+        "--name",
+        "--no-fetch",
+        "--path",
+        "--timeout",
+        "--token-env",
+        "-p"
+      ],
+      "arguments": [
+        "card"
+      ],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent remote check",
+      "summary": "Fetch every listed agent's card and say what would stop a call. Exit 1 if anything would.",
+      "options": [
+        "--json",
+        "--path",
+        "--timeout",
+        "-p"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent remote list",
+      "summary": "List the remote agents and sub-agents in agent.yaml.",
+      "options": [
+        "--json",
+        "--path",
+        "-p"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent remote remove",
+      "summary": "Remove a remote agent or sub-agent from agent.yaml.",
+      "options": [
+        "--path",
+        "-p"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent run",
+      "summary": "",
+      "options": [
+        "--imported",
+        "--mode",
+        "--path",
+        "--poll-interval",
+        "--review-mode",
+        "-i",
+        "-m",
+        "-p"
+      ],
+      "arguments": [
+        "agent_args"
+      ],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent start",
+      "summary": "",
+      "options": [
+        "--name",
+        "--path",
+        "--poll-interval",
+        "--review-mode",
+        "-n",
+        "-p"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent status",
+      "summary": "Show status of all tracked agents.",
+      "options": [],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent stop",
+      "summary": "",
+      "options": [
+        "--all",
+        "--name",
+        "-n"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
+      "path": "agent test",
+      "summary": "",
+      "options": [
+        "--agent-path",
+        "--path",
+        "--step",
+        "--verbose",
+        "-p",
+        "-s",
+        "-v"
+      ],
+      "arguments": [],
+      "feature": "agent_builder",
+      "on_by_default": false
+    },
+    {
       "path": "context build",
       "summary": "Render a portable context bundle from canonical knowledge.",
       "options": [
@@ -387,6 +749,18 @@
       "on_by_default": true
     },
     {
+      "path": "context flagged",
+      "summary": "List context reads flagged as trying to instruct the agent (prompt injection).",
+      "options": [
+        "--json",
+        "--limit",
+        "--session"
+      ],
+      "arguments": [],
+      "feature": "context_builder",
+      "on_by_default": true
+    },
+    {
       "path": "context git-hook",
       "summary": "Record commits against the open Keel session (opt-in).",
       "options": [
@@ -438,6 +812,18 @@
       "on_by_default": true
     },
     {
+      "path": "context scan",
+      "summary": "Check a file or ref for text that tries to instruct an agent (prompt injection).",
+      "options": [
+        "--json"
+      ],
+      "arguments": [
+        "targets"
+      ],
+      "feature": "context_builder",
+      "on_by_default": true
+    },
+    {
       "path": "context sessions",
       "summary": "List recent IDE sessions and how each one ended.",
       "options": [
@@ -459,6 +845,18 @@
       "arguments": [
         "session"
       ],
+      "feature": "context_builder",
+      "on_by_default": true
+    },
+    {
+      "path": "context verify",
+      "summary": "Check that the read record has not been changed since it was written.",
+      "options": [
+        "--anchor",
+        "--json",
+        "--session"
+      ],
+      "arguments": [],
       "feature": "context_builder",
       "on_by_default": true
     },
@@ -1085,6 +1483,417 @@
       "on_by_default": true
     },
     {
+      "path": "eval compare",
+      "summary": "Compare agent-evaluation runs for an eval config.",
+      "options": [
+        "--agents",
+        "--compare-versions",
+        "--output",
+        "-o"
+      ],
+      "arguments": [
+        "eval_name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval create",
+      "summary": "Create a reusable evaluation config (dataset + metrics + framework).",
+      "options": [
+        "--description",
+        "--domain",
+        "--embedding-model",
+        "--force",
+        "--framework",
+        "--judge",
+        "--llm",
+        "--metrics",
+        "-d",
+        "-f",
+        "-j",
+        "-m"
+      ],
+      "arguments": [
+        "name",
+        "dataset"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval dataset create",
+      "summary": "Create a new evaluation dataset.",
+      "options": [
+        "--description",
+        "--tags",
+        "-d",
+        "-t"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval dataset generate",
+      "summary": "Generate a Q&A evaluation dataset from documents or the domain KG.",
+      "options": [
+        "--adversarial-ratio",
+        "--ai",
+        "--golden",
+        "--model",
+        "--no-ai",
+        "--num-questions",
+        "--personas",
+        "--source",
+        "-n",
+        "-s"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval dataset golden",
+      "summary": "Mark (or unmark) a dataset version as the golden baseline.",
+      "options": [
+        "--unmark",
+        "--version",
+        "-v"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval dataset list",
+      "summary": "List all evaluation datasets.",
+      "options": [],
+      "arguments": [],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval dataset pull",
+      "summary": "Pull a Hugging Face dataset into a local evaluation dataset.",
+      "options": [
+        "--as",
+        "--config",
+        "--expected",
+        "--input",
+        "--limit",
+        "--split",
+        "-n"
+      ],
+      "arguments": [
+        "repo_id"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval dataset register",
+      "summary": "Register a CSV file as a new (versioned) evaluation dataset.",
+      "options": [],
+      "arguments": [
+        "name",
+        "csv_path"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval dataset show",
+      "summary": "Show dataset details.",
+      "options": [],
+      "arguments": [
+        "dataset_id"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval dataset versions",
+      "summary": "List versions of CSV datasets.",
+      "options": [],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval delete",
+      "summary": "Delete a saved evaluation config.",
+      "options": [
+        "--force"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval describe",
+      "summary": "Show details of a saved evaluation config.",
+      "options": [],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval frameworks",
+      "summary": "List available evaluation frameworks.",
+      "options": [],
+      "arguments": [],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval gate",
+      "summary": "Replay the golden tool-use tasks offline and compare with the baseline (CI gate).",
+      "options": [],
+      "arguments": [],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval list",
+      "summary": "List saved evaluation configs.",
+      "options": [],
+      "arguments": [],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval metric list",
+      "summary": "List registered custom (prompt-based) metrics.",
+      "options": [],
+      "arguments": [],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval metric register",
+      "summary": "Register a custom prompt-based (LLM-as-Judge) metric (scored 1-5).",
+      "options": [
+        "--description",
+        "--force",
+        "--prompt",
+        "--prompt-file",
+        "-d",
+        "-f",
+        "-p"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval metric unregister",
+      "summary": "Remove a registered custom metric.",
+      "options": [],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval metrics list",
+      "summary": "List all available evaluation metrics.",
+      "options": [],
+      "arguments": [],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval outcome",
+      "summary": "Attach an externally supplied result to a run.",
+      "options": [
+        "--by",
+        "--domain",
+        "--higher-is-better",
+        "--lower-is-better",
+        "--metric",
+        "--note",
+        "--value",
+        "-d",
+        "-m",
+        "-v"
+      ],
+      "arguments": [
+        "session"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval platforms",
+      "summary": "Compare an eval's saved runs across platforms, only where the context matched.",
+      "options": [
+        "--json"
+      ],
+      "arguments": [
+        "eval_name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval playground",
+      "summary": "Re-run a session's question against a different context, and watch it move.",
+      "options": [
+        "--json",
+        "--metrics",
+        "--model",
+        "--no-score",
+        "--sources",
+        "--without"
+      ],
+      "arguments": [
+        "session"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval report generate",
+      "summary": "Generate a self-contained interactive HTML report for an eval config.",
+      "options": [
+        "--agent",
+        "--all-runs",
+        "--latest-only",
+        "--output",
+        "-o"
+      ],
+      "arguments": [
+        "eval_name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval report list",
+      "summary": "List evaluation reports.",
+      "options": [],
+      "arguments": [],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval run agent",
+      "summary": "Run a saved evaluation config against a real agent.",
+      "options": [
+        "--batch-size",
+        "--context",
+        "--fallback",
+        "--force-response-collection",
+        "--model",
+        "--no-save",
+        "--platform",
+        "--repeats",
+        "--save",
+        "--timeout",
+        "-b",
+        "-n"
+      ],
+      "arguments": [
+        "agent",
+        "eval_name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval run skill",
+      "summary": "Measure how much a skill changes an agent's answers.",
+      "options": [
+        "--agent",
+        "--dataset",
+        "--judge",
+        "--metrics",
+        "--parallel",
+        "--save",
+        "--skill",
+        "-j",
+        "-m",
+        "-p"
+      ],
+      "arguments": [],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval runs",
+      "summary": "Rank runs by their result, showing what each one read.",
+      "options": [
+        "--compare",
+        "--json",
+        "--metric",
+        "-m"
+      ],
+      "arguments": [
+        "domain"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval session",
+      "summary": "Score a real session against the context it actually retrieved.",
+      "options": [
+        "--framework",
+        "--json",
+        "--metrics",
+        "--reference"
+      ],
+      "arguments": [
+        "session"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval trace",
+      "summary": "Score any agent from its OpenTelemetry GenAI trace, one row per trace.",
+      "options": [
+        "--framework",
+        "--json",
+        "--metrics",
+        "--reference"
+      ],
+      "arguments": [
+        "file"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval validate skill",
+      "summary": "Validate a skill file structure and quality.",
+      "options": [
+        "--output",
+        "-o"
+      ],
+      "arguments": [
+        "skill_path"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
       "path": "mcp add",
       "summary": "Add a new MCP server configuration.",
       "options": [
@@ -1093,13 +1902,16 @@
         "--compose",
         "--description",
         "--env",
+        "--header",
         "--name",
+        "--official",
         "--port",
         "--project",
         "--service",
         "--tools",
         "--type",
         "--url",
+        "-H",
         "-a",
         "-c",
         "-d",
@@ -1185,6 +1997,45 @@
       "on_by_default": true
     },
     {
+      "path": "mcp official",
+      "summary": "Vendors' own MCP servers that Keel knows how to register.",
+      "options": [],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "mcp policy check",
+      "summary": "Say whether an agent may read each ref, and which rule decides.",
+      "options": [],
+      "arguments": [
+        "agent",
+        "refs"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "mcp policy init",
+      "summary": "Write a starter access policy (admin). It allows domain and governance context.",
+      "options": [
+        "--force"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "mcp policy show",
+      "summary": "Show the access policy the context server applies, and where it lives.",
+      "options": [
+        "--json"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
       "path": "mcp remove",
       "summary": "Remove an MCP server configuration.",
       "options": [
@@ -1199,9 +2050,23 @@
       "on_by_default": true
     },
     {
+      "path": "mcp run",
+      "summary": "Start an MCP connector for an editor over stdio, recording every tool call.",
+      "options": [
+        "--client",
+        "--workspace"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
       "path": "mcp serve",
       "summary": "Serve Keel's context to an IDE agent over stdio (MCP), recording every read.",
       "options": [
+        "--agent",
         "--client",
         "--workspace"
       ],
@@ -1211,13 +2076,15 @@
     },
     {
       "path": "mcp setup",
-      "summary": "Connect VS Code (Copilot) and Antigravity to Keel's context server.",
+      "summary": "Connect VS Code (Copilot), Antigravity, Zed and JetBrains to Keel's context server.",
       "options": [
         "--check",
+        "--connector",
         "--dry-run",
         "--engine",
         "--remove",
         "--workspace",
+        "-c",
         "-w"
       ],
       "arguments": [
@@ -1335,6 +2202,51 @@
           "PYTHONIOENCODING": "utf-8"
         }
       }
+    },
+    {
+      "id": "zed",
+      "label": "Zed",
+      "user_file": ".config/zed/settings.json",
+      "workspace_file": ".zed/settings.json",
+      "key": "context_servers",
+      "note": "Zed starts a project's own MCP servers only once you trust the project.",
+      "entry": {
+        "command": "/Applications/Keel.app/Contents/Resources/backend/keel-backend/keel-backend",
+        "args": [
+          "cli",
+          "mcp",
+          "serve",
+          "--client",
+          "zed"
+        ],
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONIOENCODING": "utf-8"
+        }
+      }
+    },
+    {
+      "id": "jetbrains",
+      "label": "JetBrains (AI Assistant)",
+      "user_file": "",
+      "workspace_file": "",
+      "key": "mcpServers",
+      "note": "",
+      "entry": {
+        "command": "/Applications/Keel.app/Contents/Resources/backend/keel-backend/keel-backend",
+        "args": [
+          "cli",
+          "mcp",
+          "serve",
+          "--client",
+          "jetbrains"
+        ],
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONIOENCODING": "utf-8"
+        }
+      },
+      "manual": true
     }
   ],
   "engine": {

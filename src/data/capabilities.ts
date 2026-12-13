@@ -31,6 +31,8 @@ export interface Feature {
   verified: boolean;
   /** In the app but switched off on a fresh install until an admin turns it on. */
   offByDefault: boolean;
+  /** Part of a paid add-on (keel-agents/pro), not the free core. */
+  paidAddon: boolean;
 }
 
 export interface Capability {
@@ -252,6 +254,42 @@ export const OFF_BY_DEFAULT: ReadonlySet<string> = new Set([
   "ideate", "push-to-jira", "tasks",
 ]);
 
+/**
+ * Features that moved out of the open-source core into a paid add-on in
+ * keel-agents/pro: skill trials, the AI judge and upstream promotion are the
+ * skill drift monitor (pro src/keel_pro/skill_drift_monitor/, tier "pro"). The
+ * beta app carries no paid add-ons. An unknown id fails the build.
+ */
+export const PAID_ADDON: ReadonlySet<string> = new Set(["skill-trials", "upstream-promotion"]);
+
+/**
+ * Words for features the catalog already lists but capability-status.json does
+ * not have yet, because no status pull request has arrived since they were
+ * catalogued (keel-agents/dashboard tests/integration/catalog.yaml, Dec 13).
+ * They are not shown until the status file carries them; then they are used
+ * like PROSE, so the status pull request doesn't fail the build. Move each
+ * into PROSE once it shows. Keyed by capability id, then feature id.
+ */
+export const AWAITING_STATUS: Record<string, Record<string, { detail: string; evidence: string }>> = {
+  "context-lifecycle": {
+    "acp-proxy": { detail: "Sit between any editor and an ACP coding agent: Keel's context server joins each session, a brief can open the first prompt, and the files the agent says it read are noted.", evidence: "agentic-cli/src/agentic_cli/context/acp_proxy.py" },
+    "flagged-context": { detail: "Text that tries to give the agent orders is flagged before it is served, by local patterns with no model call, and can be refused by an access rule.", evidence: "agentic-cli/src/agentic_cli/context/injection.py" },
+  },
+  "agent-builder": {
+    "a2a-caller-checks": { detail: "Name who may call an agent over A2A, mask secrets both ways and record every call, in audit or enforce mode.", evidence: "agentic-cli/src/agentic_cli/a2a_guard.py" },
+    "remote-agents": { detail: "List outside A2A agents in agent.yaml by their Agent Card, as remote agents or sub-agents, and call them through Keel's checks.", evidence: "agentic-cli/src/agentic_cli/remote_agents.py" },
+  },
+  mcp: {
+    "connector-launcher": { detail: "Start a connector as a local process with no Docker, and record every call it makes.", evidence: "agentic-cli/src/agentic_cli/mcp/launcher.py" },
+    "vendor-servers": { detail: "Register a vendor's own hosted MCP server, such as GitHub's or Kaggle's, beside Keel's connector for it.", evidence: "agentic-cli/src/agentic_cli/mcp/official.py" },
+  },
+  evaluation: {
+    "tamper-evident-read-record": { detail: "Every row of the read record is sealed onto a hash chain, and a check names the first row that was changed, removed or reordered.", evidence: "agentic-cli/src/agentic_cli/ledger_seal.py" },
+    "trace-scoring": { detail: "Score any agent from an OpenTelemetry trace file, with the question, answer and context taken from its spans.", evidence: "agentic-cli/src/agentic_cli/evaluation/otel_trace.py" },
+    "eval-gate": { detail: "Replay recorded tool-use tasks against the context server offline, and flag a change that weakens access rules, masking or outcomes, or serves many more tokens.", evidence: "agentic-cli/src/agentic_cli/evaluation/gate.py" },
+  },
+};
+
 export const VERIFICATION = { date: STATUS.verified_at, commit: STATUS.commit, tier: STATUS.tier };
 
 /** The shape keelyard's site_status.py writes. */
@@ -264,7 +302,13 @@ export interface StatusFile {
 }
 
 /** The catalog's capabilities and features, in its order, with this file's words. Throws on any disagreement. */
-export function merge(status: StatusFile, prose: Record<string, Prose>, off: ReadonlySet<string> = OFF_BY_DEFAULT): Capability[] {
+export function merge(
+  status: StatusFile,
+  prose: Record<string, Prose>,
+  off: ReadonlySet<string> = OFF_BY_DEFAULT,
+  awaiting: Record<string, Record<string, { detail: string; evidence: string }>> = AWAITING_STATUS,
+  paid: ReadonlySet<string> = PAID_ADDON,
+): Capability[] {
   const problems: string[] = [];
   const caps: Capability[] = [];
   for (const c of status.capabilities) {
@@ -278,20 +322,28 @@ export function merge(status: StatusFile, prose: Record<string, Prose>, off: Rea
     }
     const features: Feature[] = [];
     for (const f of c.features) {
-      const said = words.features[f.id];
+      const said = words.features[f.id] ?? awaiting[c.id]?.[f.id];
       if (!said) {
         problems.push(`${c.id}/${f.id} (${f.name}) is in the catalog but has no detail here`);
         continue;
       }
       const surfaces = f.surfaces as Partial<Record<Surface, SurfaceStatus>>;
       const statuses = Object.values(surfaces);
-      features.push({ id: f.id, name: f.name, ...said, surfaces, verified: statuses.length > 0 && statuses.every((s) => s === "pass"), offByDefault: off.has(f.id) });
+      features.push({ id: f.id, name: f.name, ...said, surfaces, verified: statuses.length > 0 && statuses.every((s) => s === "pass"), offByDefault: off.has(f.id), paidAddon: paid.has(f.id) });
     }
     caps.push({ id: c.id, name: c.name, tagline: words.tagline, summary: words.summary, cli: words.cli, dashboard: words.dashboard, features,
       offByDefault: features.length > 0 && features.every((x) => x.offByDefault) });
   }
   for (const id of Object.keys(prose)) {
     if (!status.capabilities.some((c) => c.id === id)) problems.push(`capability ${id} has prose but is not in the catalog`);
+  }
+  for (const [cid, fs] of Object.entries(awaiting)) {
+    for (const id of Object.keys(fs)) {
+      if (prose[cid]?.features[id]) problems.push(`${cid}/${id} has words in both PROSE and AWAITING_STATUS`);
+    }
+  }
+  for (const id of paid) {
+    if (!status.capabilities.some((c) => c.features.some((f) => f.id === id))) problems.push(`${id} is marked as a paid add-on but is not in the catalog`);
   }
   for (const id of off) {
     if (!status.capabilities.some((c) => c.features.some((f) => f.id === id))) problems.push(`${id} is marked off by default but is not in the catalog`);
