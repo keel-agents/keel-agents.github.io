@@ -30,6 +30,7 @@ const topics = ["Get the beta: download link and setup", "A question about Keel"
           <form class="form" method="post" action={CONTACT_ENDPOINT} data-contact>
             <input type="hidden" name="_subject" value="Keel contact form" />
             <input type="hidden" name="form" value="contact" />
+            <div class="form" data-contact-fields>
             <div class="field">
               <label for="contact-name">Your name <span class="hint">(optional)</span></label>
               <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="200" />
@@ -57,6 +58,8 @@ const topics = ["Get the beta: download link and setup", "A question about Keel"
               We'll use this only to answer you. See <a href={`${base}privacy/`}>how we handle it</a>.
             </p>
             <div><button class="btn primary" type="submit">Send message</button></div>
+            </div>
+            <p class="form-status" data-contact-status role="status" aria-live="polite" tabindex="-1" hidden></p>
           </form>
         ) : (
           <div class="notice" role="status" data-contact-closed>
@@ -75,4 +78,10 @@ const topics = ["Get the beta: download link and setup", "A question about Keel"
       </div>
     </div>
   </section>
+  {CONTACT_OPEN && (
+    <script>
+      import { enhance } from "../scripts/contact-form";
+      for (const form of document.querySelectorAll<HTMLFormElement>("form[data-contact]")) enhance(form);
+    </script>
+  )}
 </Base>

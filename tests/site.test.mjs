@@ -18,6 +18,14 @@ function build(env) {
   return out;
 }
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), "utf8");
+// A page's own scripts: inline ones, plus the files it loads from this site.
+function scriptsOf(dir, file) {
+  const html = read(dir, file);
+  // Case-insensitive, and the closing tag may carry spaces or junk, as browsers allow.
+  const inline = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((m) => m[1]);
+  const files = [...html.matchAll(/<script\b[^>]*\ssrc="\/([^"]+)"/gi)].map((m) => read(dir, m[1]));
+  return [...inline, ...files].join("\n");
+}
 
 // Node strips TypeScript types on import from 22.18, which is why package.json asks for it.
 const { DOCS, NEXT_RELEASE } = await import("../src/data/docs.ts");
@@ -36,6 +44,7 @@ const feedbackOnly = build({ PUBLIC_FEEDBACK_EMAIL: "beta@example.test" });
 const projectSite = build({ BASE_PATH: "/keelyard-web" });
 const contactOpen = build({ PUBLIC_CONTACT_ENDPOINT: "https://forms.example.test/f/contact", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
 const contactHalf = build({ PUBLIC_CONTACT_ENDPOINT: "https://forms.example.test/f/contact" });
+const contactPlainHttp = build({ PUBLIC_CONTACT_ENDPOINT: "http://forms.example.test/f/contact", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
 const chatOpen = build({ PUBLIC_CHAT_ENDPOINT: "https://relay.example.test/", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
 const chatHalf = build({ PUBLIC_CHAT_ENDPOINT: "https://relay.example.test" });
 const chatPlainHttp = build({ PUBLIC_CHAT_ENDPOINT: "http://relay.example.test", PUBLIC_CONTACT_EMAIL: "hello@example.test" });
@@ -136,6 +145,30 @@ test("a contact endpoint without a contact address keeps the form closed", () =>
   // Same rule as the waitlist: no form without an address for data requests.
   assert.ok(!read(contactHalf, "contact/index.html").includes("<form"));
   assert.match(read(contactHalf, "privacy/index.html"), /collects no personal data/);
+});
+
+test("a contact endpoint that isn't https keeps the form closed", () => {
+  // The form carries people's email addresses, so it never posts in the clear.
+  const html = read(contactPlainHttp, "contact/index.html");
+  assert.ok(!html.includes("<form"));
+  assert.match(html, /The contact form opens shortly/);
+});
+
+test("the contact form sends in the page, and adds no script until it is open", () => {
+  const html = read(contactOpen, "contact/index.html");
+  // Somewhere to tell people it was sent, or what to fix, that screen readers announce.
+  assert.match(html, /data-contact-status[^>]*role="status"[^>]*aria-live="polite"[^>]*hidden/);
+  assert.match(html, /data-contact-fields/);
+  // Formspree's reply-to is the field named "email"; its spam trap is "_gotcha".
+  assert.match(html, /<input id="contact-email" name="email" type="email"/);
+  const sent = scriptsOf(contactOpen, "contact/index.html");
+  assert.match(sent, /application\/json/);
+  assert.match(sent, /data-contact-status/);
+  for (const dir of [closed, contactHalf, contactPlainHttp]) {
+    assert.ok(!scriptsOf(dir, "contact/index.html").includes("data-contact-status"));
+  }
+  // Every other page stays free of it.
+  assert.ok(!scriptsOf(contactOpen, "index.html").includes("data-contact-status"));
 });
 
 test("fully configured, the contact form posts to its endpoint and the privacy page says what it takes", () => {
