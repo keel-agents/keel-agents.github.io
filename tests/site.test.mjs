@@ -21,8 +21,9 @@ const read = (dir, file) => fs.readFileSync(path.join(dir, file), "utf8");
 // A page's own scripts: inline ones, plus the files it loads from this site.
 function scriptsOf(dir, file) {
   const html = read(dir, file);
-  const inline = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  const files = [...html.matchAll(/<script\b[^>]*\ssrc="\/([^"]+)"/g)].map((m) => read(dir, m[1]));
+  // Case-insensitive, and the closing tag may carry spaces or junk, as browsers allow.
+  const inline = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((m) => m[1]);
+  const files = [...html.matchAll(/<script\b[^>]*\ssrc="\/([^"]+)"/gi)].map((m) => read(dir, m[1]));
   return [...inline, ...files].join("\n");
 }
 
