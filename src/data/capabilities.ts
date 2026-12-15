@@ -72,7 +72,7 @@ export const PROSE: Record<string, Prose> = {
       "portable-context": { detail: "Render a domain's reviewed knowledge into a bundle an agent can take with it.", evidence: "agentic-cli/src/agentic_cli/context/portable.py" },
       "context-intake": { detail: "Before an agent starts, turn a one-line request into a goal, acceptance criteria, constraints and scope, list what the agent would otherwise have to guess, and have a person confirm it. The confirmed brief is then written into AGENTS.md or Antigravity's rule files, where the IDE's agent reads it on its own.", evidence: "agentic-cli/src/agentic_cli/context/intake.py" },
       "context-mcp-server": { detail: "Serve a domain's context to any IDE agent over MCP, so each read the agent makes is recorded under its own session, along with how the session ended.", evidence: "agentic-cli/src/agentic_cli/context/server.py" },
-      "editor-setup": { detail: "One command adds Keel to VS Code's or Antigravity's MCP settings. It changes only Keel's own entry, leaves the editor's other servers as they were, and takes the entry out again on request.", evidence: "agentic-cli/src/agentic_cli/context/editors.py" },
+      "editor-setup": { detail: "One command adds Keel to VS Code's or Antigravity's MCP settings. It changes only Keel's own entry, leaves the editor's other servers as they were, and takes the entry out again on request. Zed and JetBrains join in the next beta build, and Keel's own tests cover only VS Code and Antigravity so far.", evidence: "agentic-cli/src/agentic_cli/context/editors.py" },
     },
     cli: ["keel domain", "keel domain template", "keel context", "keel mcp serve", "keel mcp setup"],
     dashboard: ["Domain onboarding", "Snapshots"],
@@ -236,20 +236,21 @@ export const PROSE: Record<string, Prose> = {
  * are always on; agent_builder (agent, agent-template, agent-tool, retriever,
  * watchers, deployments), requirements, build_sessions (devin, snapshots),
  * evaluation (keel eval, including the playground and session feed) and chat
- * default to off. Each id here is a catalog feature id; an unknown one fails
- * the build, like a missing sentence.
+ * default to off. Each id here is a catalog feature id, or one waiting in
+ * AWAITING_STATUS; an unknown one fails the build, like a missing sentence.
  */
 export const OFF_BY_DEFAULT: ReadonlySet<string> = new Set([
   // knowledge
   "retrievers", "devin-knowledge",
-  // agent-builder
+  // agent-builder; the A2A caller checks and remote agents are `keel agent` commands
   "templates", "tool-library", "project-canvas", "run-and-test", "deployments",
+  "a2a-caller-checks", "remote-agents",
   // build
   "build-sessions", "snapshots",
   // watchers
   "watcher-bindings", "pr-review-trigger", "drift-trigger",
-  // evaluation
-  "evaluations", "context-playground", "session-feed",
+  // evaluation; trace scoring and the eval gate are `keel eval` commands
+  "evaluations", "context-playground", "session-feed", "trace-scoring", "eval-gate",
   // requirements
   "ideate", "push-to-jira", "tasks",
 ]);
@@ -346,7 +347,8 @@ export function merge(
     if (!status.capabilities.some((c) => c.features.some((f) => f.id === id))) problems.push(`${id} is marked as a paid add-on but is not in the catalog`);
   }
   for (const id of off) {
-    if (!status.capabilities.some((c) => c.features.some((f) => f.id === id))) problems.push(`${id} is marked off by default but is not in the catalog`);
+    const waiting = Object.values(awaiting).some((fs) => id in fs);
+    if (!waiting && !status.capabilities.some((c) => c.features.some((f) => f.id === id))) problems.push(`${id} is marked off by default but is not in the catalog`);
   }
   if (problems.length) throw new Error(`capabilities.ts and capability-status.json disagree:\n  ${problems.join("\n  ")}`);
   return caps;

@@ -544,6 +544,17 @@ test("a feature marked off that the catalog doesn't have stops the build", () =>
   assert.throws(() => merge(STATUS, PROSE, new Set(["teleport"])), /teleport is marked off by default but is not in the catalog/);
 });
 
+test("a feature still waiting for its status can be marked off, so the status pull request keeps the marks", () => {
+  for (const id of ["a2a-caller-checks", "remote-agents", "trace-scoring", "eval-gate"]) assert.ok(OFF_BY_DEFAULT.has(id), id);
+  assert.doesNotThrow(() => merge(STATUS, PROSE, OFF_BY_DEFAULT));
+  // A status file that carries them: the agent builder is still off as a whole.
+  const builder = STATUS.capabilities.find((c) => c.id === "agent-builder");
+  const withNew = { ...STATUS, capabilities: STATUS.capabilities.map((c) => c !== builder ? c : { ...c, features: [...c.features.filter((f) => !["a2a-caller-checks", "remote-agents"].includes(f.id)),
+    { id: "a2a-caller-checks", name: "Agent-to-agent caller checks", surfaces: { cli: "pass" } },
+    { id: "remote-agents", name: "Remote agents and sub-agents", surfaces: { cli: "pass" } }] }) };
+  assert.equal(merge(withNew, PROSE).find((c) => c.id === "agent-builder").offByDefault, true);
+});
+
 test("the integrations list names the first release's editors and what is switched off", () => {
   const html = read(closed, "index.html");
   const chip = (name) => html.match(new RegExp(`<li class="chip"[^>]*>\\s*${name.replace(/[()]/g, "\\$&")}\\s*<span class="badge (\\w+)"[^>]*>[^<]*</span>\\s*(<span[^>]*data-beta="(\\w+)")?`));
