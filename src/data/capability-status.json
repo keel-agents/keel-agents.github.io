@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "verified_at": "2026-12-06",
-  "commit": "437ab95cca84",
+  "verified_at": "2026-12-14",
+  "commit": "57400f34b125",
   "tier": "services",
   "capabilities": [
     {
@@ -78,19 +78,33 @@
           "id": "context-intake",
           "name": "Context intake and IDE targets",
           "surfaces": {
-            "cli": "not-covered"
+            "cli": "pass"
           }
         },
         {
           "id": "context-mcp-server",
           "name": "Context MCP server for IDE agents",
           "surfaces": {
-            "cli": "not-covered"
+            "cli": "pass"
           }
         },
         {
           "id": "editor-setup",
-          "name": "Editor setup for VS Code and Antigravity",
+          "name": "Editor setup for VS Code, Antigravity, Zed and JetBrains",
+          "surfaces": {
+            "cli": "pass"
+          }
+        },
+        {
+          "id": "acp-proxy",
+          "name": "ACP proxy between an editor and a coding agent",
+          "surfaces": {
+            "cli": "not-covered"
+          }
+        },
+        {
+          "id": "flagged-context",
+          "name": "Flag context that tries to instruct the agent",
           "surfaces": {
             "cli": "not-covered"
           }
@@ -222,6 +236,20 @@
           }
         },
         {
+          "id": "a2a-caller-checks",
+          "name": "Agent-to-agent caller checks",
+          "surfaces": {
+            "cli": "not-covered"
+          }
+        },
+        {
+          "id": "remote-agents",
+          "name": "Remote agents and sub-agents",
+          "surfaces": {
+            "cli": "not-covered"
+          }
+        },
+        {
           "id": "deployments",
           "name": "Deployments",
           "surfaces": {
@@ -321,6 +349,24 @@
           "name": "Health checks",
           "surfaces": {
             "cli": "pass",
+            "api": "pass",
+            "ui": "pass"
+          }
+        },
+        {
+          "id": "connector-launcher",
+          "name": "Connectors without Docker, every call recorded",
+          "surfaces": {
+            "cli": "not-covered",
+            "api": "pass",
+            "ui": "pass"
+          }
+        },
+        {
+          "id": "vendor-servers",
+          "name": "Vendors' own MCP servers beside Keel's connectors",
+          "surfaces": {
+            "cli": "not-covered",
             "api": "pass",
             "ui": "pass"
           }
@@ -486,10 +532,17 @@
           }
         },
         {
+          "id": "tamper-evident-read-record",
+          "name": "Tamper-evident read record",
+          "surfaces": {
+            "cli": "not-covered"
+          }
+        },
+        {
           "id": "run-outcomes",
           "name": "How each run ended",
           "surfaces": {
-            "cli": "not-covered"
+            "cli": "pass"
           }
         },
         {
@@ -529,6 +582,20 @@
           "name": "Session feed",
           "surfaces": {
             "cli": "pass"
+          }
+        },
+        {
+          "id": "trace-scoring",
+          "name": "Score any agent from its traces",
+          "surfaces": {
+            "cli": "not-covered"
+          }
+        },
+        {
+          "id": "eval-gate",
+          "name": "Eval gate for pull requests",
+          "surfaces": {
+            "cli": "not-covered"
           }
         }
       ]
