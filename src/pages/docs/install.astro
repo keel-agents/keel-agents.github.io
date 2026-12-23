@@ -3,6 +3,7 @@
  * Checked against keel-agents/dashboard: desktop/package.json (electron-builder targets),
  * desktop/README.md, dashboard/backend/run_desktop.py (the ~/.keel/bin wrappers),
  * desktop/build/installer.nsh and keel-path.ps1 (keel on the Windows PATH),
+ * desktop/electron/terminal-command.ts (the macOS menu item that puts keel on PATH),
  * and keel-agents/core's tracker.py (the ledger file) and README.md.
  * The prerequisites and per-platform steps are shared with the Releases page.
  * The download links come from downloads.json, filled in by a tagged build,
@@ -121,7 +122,14 @@ const installers = shownInstallers();
     On Windows, the installer also adds <code>keel</code> to your PATH, so any terminal you open after installing
     runs it too: Command Prompt, PowerShell or Git Bash. A terminal that was open during the install needs
     reopening. It goes after everything already on your PATH, so a <code>keel</code> you installed from source
-    still runs first, and uninstalling Keel takes it off again. Until then, and on macOS, use a terminal inside Keel.
+    still runs first, and uninstalling Keel takes it off again.
+  </p>
+  <p>
+    On macOS, choose <strong>Keel, Install keel Command in Terminal</strong> from the menu bar, then open a new
+    Terminal window. It adds Keel's command folder to the end of your PATH in <code>.zprofile</code> in your home
+    folder, and in your bash or fish start-up file if you use one. The same menu item then reads
+    <strong>Remove keel Command from Terminal</strong> and takes those lines out again; do that before you move
+    Keel to the Trash. Until then, use a terminal inside Keel.
   </p>
 
   <h2 id="files">Where Keel keeps things</h2>

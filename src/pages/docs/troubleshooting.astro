@@ -1,7 +1,8 @@
 ---
 /*
  * Checked against keelyard: README.md and desktop/README.md (first launch, logs, keel on the
- * Windows PATH from keel-agents/dashboard's desktop/build/keel-path.ps1),
+ * Windows PATH from keel-agents/dashboard's desktop/build/keel-path.ps1, and on macOS from
+ * desktop/electron/terminal-command.ts),
  * docs/CONTEXT_MCP.md (stdout and stdin, PATH), agentic-cli/src/agentic_cli/context/server.py
  * (error messages for unknown sessions and refs), commands/context.py (`trace` with no rows).
  */
@@ -29,11 +30,16 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <h3 id="keel-not-found">A terminal says keel is not recognized</h3>
   <p>
     Terminals opened inside Keel always find <code>keel</code>. From {NEXT_BETA}, the Windows installer also adds
-    it to your PATH for every other terminal:
+    it to your PATH for every other terminal, and on macOS <strong>Keel, Install keel Command in Terminal</strong>
+    does:
   </p>
   <ul>
-    <li>Close and reopen a terminal that was open while Keel installed. It still has the old PATH.</li>
-    <li>If a new terminal still can't find it, run Keel's installer again. It keeps your <code>.keel</code> folder.</li>
+    <li>Close and reopen a terminal that was open at the time. It still has the old PATH.</li>
+    <li>On Windows, if a new terminal still can't find it, run Keel's installer again. It keeps your <code>.keel</code> folder.</li>
+    <li>
+      On macOS, if <code>keel</code> says the Keel app is no longer where it was, open Keel once from Applications.
+      It points the command at the app again.
+    </li>
     <li>
       If a different <code>keel</code> runs, such as one installed from source, run <code>where keel</code>. The
       first one listed runs; Keel puts its own last on purpose.
