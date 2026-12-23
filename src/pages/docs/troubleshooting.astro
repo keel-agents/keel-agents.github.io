@@ -1,10 +1,12 @@
 ---
 /*
- * Checked against keelyard: README.md and desktop/README.md (first launch, logs),
+ * Checked against keelyard: README.md and desktop/README.md (first launch, logs, keel on the
+ * Windows PATH from keel-agents/dashboard's desktop/build/keel-path.ps1),
  * docs/CONTEXT_MCP.md (stdout and stdin, PATH), agentic-cli/src/agentic_cli/context/server.py
  * (error messages for unknown sessions and refs), commands/context.py (`trace` with no rows).
  */
 import Docs from "../../layouts/Docs.astro";
+import { NEXT_BETA } from "../../data/docs";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
@@ -23,6 +25,20 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
   <h3 id="smartscreen">Windows SmartScreen stops the installer</h3>
   <p>Choose <strong>More info</strong>, then <strong>Run anyway</strong>. Signed installers arrive with version 1.0.</p>
+
+  <h3 id="keel-not-found">A terminal says keel is not recognized</h3>
+  <p>
+    Terminals opened inside Keel always find <code>keel</code>. From {NEXT_BETA}, the Windows installer also adds
+    it to your PATH for every other terminal:
+  </p>
+  <ul>
+    <li>Close and reopen a terminal that was open while Keel installed. It still has the old PATH.</li>
+    <li>If a new terminal still can't find it, run Keel's installer again. It keeps your <code>.keel</code> folder.</li>
+    <li>
+      If a different <code>keel</code> runs, such as one installed from source, run <code>where keel</code>. The
+      first one listed runs; Keel puts its own last on purpose.
+    </li>
+  </ul>
 
   <h3 id="test-mode">Answers say "test mode"</h3>
   <p>

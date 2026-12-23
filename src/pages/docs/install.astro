@@ -2,6 +2,7 @@
 /*
  * Checked against keel-agents/dashboard: desktop/package.json (electron-builder targets),
  * desktop/README.md, dashboard/backend/run_desktop.py (the ~/.keel/bin wrappers),
+ * desktop/build/installer.nsh and keel-path.ps1 (keel on the Windows PATH),
  * and keel-agents/core's tracker.py (the ledger file) and README.md.
  * The prerequisites and per-platform steps are shared with the Releases page.
  * The download links come from downloads.json, filled in by a tagged build,
@@ -10,6 +11,7 @@
 import Docs from "../../layouts/Docs.astro";
 import Status from "../../components/Status.astro";
 import { INSTALL_NOTES, PREREQUISITES } from "../../data/releases";
+import { NEXT_BETA } from "../../data/docs";
 import { DOWNLOADS, DOWNLOADS_HELD, MAC_ON_HOLD, megabytes, shownInstallers } from "../../data/downloads";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -113,6 +115,13 @@ const installers = shownInstallers();
     Each time Keel starts it writes a small <code>keel</code> launcher into <code>.keel/bin</code> in your home
     folder, pointing at the app you installed. Terminals opened inside Keel find it automatically. To connect your
     editor, run <code>keel mcp setup</code> there; <a href={`${base}docs/editors/`}>Connect your editor</a> explains it.
+  </p>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    On Windows, the installer also adds <code>keel</code> to your PATH, so any terminal you open after installing
+    runs it too: Command Prompt, PowerShell or Git Bash. A terminal that was open during the install needs
+    reopening. It goes after everything already on your PATH, so a <code>keel</code> you installed from source
+    still runs first, and uninstalling Keel takes it off again. Until then, and on macOS, use a terminal inside Keel.
   </p>
 
   <h2 id="files">Where Keel keeps things</h2>
