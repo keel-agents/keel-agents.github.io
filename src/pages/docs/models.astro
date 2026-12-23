@@ -1,0 +1,96 @@
+---
+/*
+ * Checked against keel-agents/core: agentic-cli/src/agentic_cli/llm/registry.py (kinds, labels,
+ * default addresses), llm/recovery.py (set-up steps, failure codes and fixes) and commands/model.py;
+ * keel-agents/dashboard: dashboard/frontend/src/components/ModelConnectors.tsx (the Models page) and
+ * DebugPanel.tsx. The words and links live in src/data/model-setup.ts; the outside links, with the
+ * date each was read, in src/data/external-links.json.
+ */
+import Docs from "../../layouts/Docs.astro";
+import Status from "../../components/Status.astro";
+import Inline from "../../components/Inline.astro";
+import { NEXT_BETA } from "../../data/docs";
+import { LINKS, MODEL_FIXES, MODEL_KINDS } from "../../data/model-setup";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<Docs slug="models" title="Set up a model" description="Connect a model to Keel: the built-in model, Ollama or LM Studio on your computer, Anthropic, OpenAI, Google AI Studio, Vertex AI, Hugging Face or any OpenAI-compatible service, and what to do when a test fails.">
+  <p class="lede">
+    A model is optional. Without one, Keel runs in test mode and says so in its answers. The agent in your editor
+    uses your editor's own model either way; a model set up here is for Keel's own features.
+  </p>
+
+  <h2 id="where">Where models are set up</h2>
+  <div class="status-line"><Status status="available" /></div>
+  <p>
+    In the app, open <strong>Platform, Models</strong>. Choose a kind of model, fill in what it asks for, then
+    <strong>Connect and test</strong>. Keel makes one small call and says whether it answered. Keys stay on your
+    computer, in <code>~/.keel/.env</code>. The first model you connect becomes the default; the star makes another
+    one the default. From a terminal, <code>keel model list</code> shows the same list.
+  </p>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    The Models page shows these set-up steps for each kind, and a failed test says why and how to fix it, with a
+    link to the matching section below. <code>keel model setup local</code> prints the steps in a terminal.
+  </p>
+
+  <h2 id="choose">Which one to pick</h2>
+  <ul>
+    <li><strong>Nothing leaves your computer:</strong> the <a href={`#builtin`}>built-in model</a> (small, nothing to install) or <a href={`#local`}>Ollama</a> and <a href={`#lm-studio`}>LM Studio</a> (larger models, a separate install).</li>
+    <li><strong>Larger hosted models, billed to your own account:</strong> a provider such as <a href={`#anthropic`}>Anthropic</a>, <a href={`#openai`}>OpenAI</a> or <a href={`#google-ai-studio`}>Google AI Studio</a>.</li>
+    <li><strong>Your company uses Google Cloud:</strong> <a href={`#vertex-ai`}>Vertex AI</a>, signed in with your Google account.</li>
+  </ul>
+
+  {MODEL_KINDS.map((k) => (
+    <section>
+      <h2 id={k.id}>{k.label}</h2>
+      <p>{k.summary}</p>
+      <ol>{k.steps.map((s) => <li><Inline text={s} /></li>)}</ol>
+      {k.commands.length > 0 && (
+        <>
+          <p class="small">From a terminal:</p>
+          <pre><code>{k.commands.join("\n")}</code></pre>
+        </>
+      )}
+      {k.links.length > 0 && (
+        <p class="small">
+          From {k.links.length === 1 ? "the vendor" : "the vendors"}:{" "}
+          {k.links.map((id, i) => (
+            <>{i > 0 && " · "}<a href={LINKS[id].url} rel="noopener">{LINKS[id].label}</a></>
+          ))}
+        </p>
+      )}
+    </section>
+  ))}
+
+  <h2 id="fixes">When a test fails</h2>
+  <p>
+    Find the message the test showed, then follow its steps. Test again from the Models page, or with
+    <code>keel model test &lt;id&gt;</code> in a terminal inside Keel.
+  </p>
+  {MODEL_FIXES.map((f) => (
+    <section>
+      <h3 id={f.id}>{f.title}</h3>
+      <p class="small">Looks like: {f.looksLike}</p>
+      <ul>{f.steps.map((s) => <li><Inline text={s} /></li>)}</ul>
+      {f.links.length > 0 && (
+        <p class="small">
+          See also:{" "}
+          {f.links.map((id, i) => (
+            <>{i > 0 && " · "}<a href={LINKS[id].url} rel="noopener">{LINKS[id].label}</a></>
+          ))}
+        </p>
+      )}
+    </section>
+  ))}
+
+  <h2 id="debug">Seeing more</h2>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    The Debug panel at the end of every page lists each action, the <code>keel</code> command that does the same
+    from a terminal, and for a failure the error and its fix. It shows the main facts by default. For full error
+    details, set <code>KEEL_LOG_LEVEL=DEBUG</code> in your environment or in <code>~/.keel/.env</code>, then restart
+    Keel. Today, <strong>Help, Open backend logs</strong> and <a href={`${base}docs/troubleshooting/#logs`}>Troubleshooting</a>
+    cover the same ground.
+  </p>
+</Docs>

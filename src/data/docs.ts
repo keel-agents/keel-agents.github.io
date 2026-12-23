@@ -31,6 +31,7 @@ export const NEXT_BETA = "the next beta build";
 export const DOCS: DocPage[] = [
   { slug: "", title: "Overview", summary: "What Keel is, what the first release contains, and where to start." },
   { slug: "install", title: "Install", summary: "Prerequisites and installing the desktop app on macOS and Windows." },
+  { slug: "models", title: "Set up a model", summary: "Connect the built-in model, Ollama, LM Studio or a hosted provider, and fix a failed test." },
   { slug: "editors", title: "Connect your editor", summary: "VS Code with Copilot and Google Antigravity, through Keel's context server." },
   { slug: "getting-started", title: "Getting started", summary: "From a task to a confirmed brief to an agent working in your editor." },
   { slug: "read-record", title: "The read record", summary: "What Keel records about each read, where it lives, and how to see it." },

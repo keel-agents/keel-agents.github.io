@@ -45,9 +45,19 @@ export function fileFor(dist, base, urlPath) {
  * Problems with a built site: internal links that would 404 on the host, in-page
  * anchors with no target, and resources loaded from anywhere but this site.
  * `allowHrefPrefixes` lets links (never resources) point at the installers'
- * release; see src/data/downloads.ts.
+ * release; see src/data/downloads.ts. `allowHrefs` lets links point at the
+ * exact vendor pages in src/data/external-links.json.
  */
-export function checkSite(dist, { base = "/", site = "", allowHrefPrefixes = [] } = {}) {
+/**
+ * The vendor pages the site may link to, from src/data/external-links.json:
+ * set-up steps for another company's product, such as installing Ollama or
+ * creating an API key. Only these exact addresses, and only as links.
+ */
+export const VENDOR_LINKS = new Set(Object.values(
+  JSON.parse(fs.readFileSync(new URL("../src/data/external-links.json", import.meta.url), "utf8")).links,
+).map((l) => l.url));
+
+export function checkSite(dist, { base = "/", site = "", allowHrefPrefixes = [], allowHrefs = VENDOR_LINKS } = {}) {
   const problems = [];
   const origin = site ? new URL(site).origin : "";
   for (const file of htmlFiles(dist)) {
@@ -63,9 +73,11 @@ export function checkSite(dist, { base = "/", site = "", allowHrefPrefixes = [] 
       }
       if (/^https?:\/\//.test(value)) {
         // Only this site's own canonical/og URLs may be absolute, plus links to the
-        // installers in this repository's own release; nothing third-party.
+        // installers in this repository's own release and the listed vendor pages.
+        // Nothing third-party is ever loaded.
         const allowed = (origin && value.startsWith(origin)) ||
-          (attr === "href" && allowHrefPrefixes.some((p) => value.startsWith(p)));
+          (attr === "href" && allowHrefPrefixes.some((p) => value.startsWith(p))) ||
+          (attr === "href" && allowHrefs.has(value));
         if (!allowed || attr === "src") problems.push(`${page}: external ${attr} ${value}`);
         continue;
       }

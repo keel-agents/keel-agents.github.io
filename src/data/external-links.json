@@ -1,0 +1,22 @@
+{
+  "_comment": "The only links from this site to another. Each is a vendor's own page, read on the date given, for a step Keel can't do for you (installing their software, creating a key). Nothing here is loaded by a page: these are links a visitor chooses to follow. The link check allows exactly these addresses and no others.",
+  "links": {
+    "ollama-download": { "url": "https://ollama.com/download", "label": "Download Ollama", "checked": "2026-12-23" },
+    "ollama-quickstart": { "url": "https://docs.ollama.com/quickstart", "label": "Ollama quickstart", "checked": "2026-12-23" },
+    "ollama-openai": { "url": "https://docs.ollama.com/api/openai-compatibility", "label": "Ollama's OpenAI compatibility", "checked": "2026-12-23" },
+    "ollama-faq": { "url": "https://docs.ollama.com/faq", "label": "Ollama FAQ", "checked": "2026-12-23" },
+    "lmstudio-server": { "url": "https://lmstudio.ai/docs/developer/core/server", "label": "LM Studio as a local server", "checked": "2026-12-23" },
+    "lmstudio-openai": { "url": "https://lmstudio.ai/docs/app/api/endpoints/openai", "label": "LM Studio's OpenAI compatibility", "checked": "2026-12-23" },
+    "anthropic-key": { "url": "https://platform.claude.com/docs/en/get-api-key", "label": "Get your Claude API key", "checked": "2026-12-23" },
+    "openai-quickstart": { "url": "https://developers.openai.com/api/docs/quickstart", "label": "OpenAI developer quickstart", "checked": "2026-12-23" },
+    "openai-keys": { "url": "https://platform.openai.com/api-keys", "label": "OpenAI API keys", "checked": "2026-12-23" },
+    "gemini-openai": { "url": "https://ai.google.dev/gemini-api/docs/openai", "label": "Gemini API OpenAI compatibility", "checked": "2026-12-23" },
+    "gcloud-install": { "url": "https://docs.cloud.google.com/sdk/docs/install", "label": "Install the gcloud CLI", "checked": "2026-12-23" },
+    "gcloud-adc": { "url": "https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment", "label": "Set up Application Default Credentials on your computer", "checked": "2026-12-23" },
+    "vertex-project": { "url": "https://docs.cloud.google.com/vertex-ai/docs/start/cloud-environment", "label": "Set up a Google Cloud project", "checked": "2026-12-23" },
+    "hf-inference": { "url": "https://huggingface.co/docs/inference-providers/index", "label": "Hugging Face Inference Providers", "checked": "2026-12-23" },
+    "hf-tokens": { "url": "https://huggingface.co/settings/tokens", "label": "Hugging Face access tokens", "checked": "2026-12-23" },
+    "openrouter-quickstart": { "url": "https://openrouter.ai/docs/quickstart", "label": "OpenRouter quickstart", "checked": "2026-12-23" },
+    "openrouter-keys": { "url": "https://openrouter.ai/keys", "label": "OpenRouter API keys", "checked": "2026-12-23" }
+  }
+}

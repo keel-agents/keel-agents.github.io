@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { checkSite, references, releasePrefix, unknownCommands, htmlFiles } from "../scripts/site-checks.mjs";
+import { checkSite, references, releasePrefix, unknownCommands, htmlFiles, VENDOR_LINKS } from "../scripts/site-checks.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 
@@ -460,6 +460,31 @@ test("a release link is allowed only under the given prefix, and never as a reso
     `<a href="${prefix}v1/K.dmg">a</a><a href="https://github.com/o/other/x.dmg">b</a><img src="${prefix}v1/x.png">`);
   const problems = checkSite(dir, { base: "/", site: "https://keel-agents.github.io", allowHrefPrefixes: [prefix] });
   assert.equal(problems.length, 2, problems.join("\n"));
+});
+
+test("a vendor page is linked only at its listed address, only as a link, and every one was read", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keel-web-vendor-"));
+  const listed = [...VENDOR_LINKS][0];
+  fs.writeFileSync(path.join(dir, "index.html"),
+    `<a href="${listed}">ok</a><a href="${listed}x">near miss</a><a href="https://example.test/">other</a><img src="${listed}">`);
+  const problems = checkSite(dir, { base: "/", site: "https://keel-agents.github.io" });
+  assert.equal(problems.length, 3, problems.join("\n"));
+  const external = JSON.parse(fs.readFileSync(new URL("../src/data/external-links.json", import.meta.url), "utf8"));
+  for (const [id, l] of Object.entries(external.links)) {
+    assert.match(l.url, /^https:\/\//, id);
+    assert.match(l.checked, /^\d{4}-\d{2}-\d{2}$/, id);
+    assert.ok(l.label.trim(), id);
+  }
+});
+
+test("the model set-up page has a section for every kind and every fix the app links to", () => {
+  const html = read(closed, "docs/models/index.html");
+  for (const id of ["builtin", "local", "lm-studio", "anthropic", "openai", "google-ai-studio", "vertex-ai",
+    "openai-compatible", "huggingface", "runtime-not-running", "model-not-pulled", "wrong-address", "no-model",
+    "builtin-not-downloaded", "builtin-runtime-missing", "builtin-failed", "no-key", "key-refused", "model-unknown",
+    "no-base-url", "timeout", "unreachable", "vertex", "unknown", "debug"]) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
 });
 
 test("every keel command a page shows is one Keel has, with options it takes", () => {
