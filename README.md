@@ -81,6 +81,10 @@ contact form is how beta requests arrive once it is set up.
   versioned: it deploys from `main`.
 - **No prices** until they've been tested with design partners.
 - **No third-party scripts, fonts, trackers or images.** The privacy page promises it, and a test enforces it.
+- **Links to other sites only from `src/data/external-links.json`.** These are vendors' own set-up pages (installing
+  Ollama, creating an API key) for steps Keel can't do for you, each with the date it was read. The link check
+  allows exactly those addresses, as links, and nothing is ever loaded from them. Read a page again before
+  changing what the site says about it.
 - **No customer or employer names** in copy without written permission.
 - Every internal link goes through `import.meta.env.BASE_URL`; a bare `/path` 404s on a project site, and the
   link check fails the build.

@@ -1894,6 +1894,204 @@
       "on_by_default": false
     },
     {
+      "path": "init anthropic",
+      "summary": "Initialize Anthropic (Claude) configuration.",
+      "options": [
+        "--api-key",
+        "--model"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init bitbucket",
+      "summary": "Configure Bitbucket credentials (writes to ~/.keel/.env).",
+      "options": [
+        "--token",
+        "--url"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init builtin-model",
+      "summary": "Download the built-in tiny model (first-use, ~400MB, Apache-2.0).",
+      "options": [
+        "--force",
+        "--remove"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init confluence",
+      "summary": "Configure Confluence credentials (writes to ~/.keel/.env).",
+      "options": [
+        "--token",
+        "--url"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init devin",
+      "summary": "Initialize Devin Cloud configuration.",
+      "options": [
+        "--api-key",
+        "--base-url",
+        "--ca-bundle",
+        "--domain",
+        "--knowledge-folder",
+        "--max-acu",
+        "--no-verify-ssl",
+        "--playbook-id",
+        "--snapshot-id",
+        "--verify-ssl"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init env",
+      "summary": "Scaffold a .env file with all recognized integration/AI keys.",
+      "options": [
+        "--force",
+        "--scope"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init glean",
+      "summary": "Configure Glean (enterprise search / context), writing to ~/.keel/.env.",
+      "options": [
+        "--client-id",
+        "--client-secret",
+        "--issuer",
+        "--scope",
+        "--sso",
+        "--token",
+        "--token-url",
+        "--url"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init huggingface",
+      "summary": "Detect the Hugging Face token the official client already uses.",
+      "options": [],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init jira",
+      "summary": "Configure Jira credentials (writes to ~/.keel/.env).",
+      "options": [
+        "--token",
+        "--url"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init kaggle",
+      "summary": "Detect the Kaggle credential the official client already uses.",
+      "options": [],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init local-model",
+      "summary": "Initialize a local model runtime (Ollama / LM Studio / llama.cpp / vLLM).",
+      "options": [
+        "--api-key",
+        "--default",
+        "--model",
+        "--no-default",
+        "--url"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init openai",
+      "summary": "Initialize OpenAI (GPT) configuration.",
+      "options": [
+        "--api-key",
+        "--model"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init reset",
+      "summary": "Reset configuration to defaults.",
+      "options": [
+        "--llm",
+        "--workspaces",
+        "--yes"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init set-default-provider",
+      "summary": "Set the default LLM provider for skill generation and other commands.",
+      "options": [],
+      "arguments": [
+        "provider"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init show",
+      "summary": "Show current configuration.",
+      "options": [],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init vertex-ai",
+      "summary": "Initialize Vertex AI configuration.",
+      "options": [
+        "--credentials",
+        "--location",
+        "--model",
+        "--project-id",
+        "--skip-auth"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "init workspace",
+      "summary": "Initialize workspace configuration.",
+      "options": [
+        "--code",
+        "--docs"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
       "path": "mcp add",
       "summary": "Add a new MCP server configuration.",
       "options": [
@@ -2150,6 +2348,117 @@
         "-o"
       ],
       "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model add",
+      "summary": "Add a model provider. The first one you add becomes the default.",
+      "options": [
+        "--api-key",
+        "--base-url",
+        "--default",
+        "--id",
+        "--label",
+        "--location",
+        "--model",
+        "--models",
+        "--no-default",
+        "--no-test",
+        "--project",
+        "--test",
+        "-m"
+      ],
+      "arguments": [
+        "kind"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model default",
+      "summary": "Choose which provider and model Keel uses by default.",
+      "options": [
+        "--model",
+        "--role",
+        "-m"
+      ],
+      "arguments": [
+        "provider_id"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model detect",
+      "summary": "Look for a local model runtime (Ollama, LM Studio) running right now.",
+      "options": [],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model kinds",
+      "summary": "List the kinds of provider you can add.",
+      "options": [],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model list",
+      "summary": "List configured providers and which model Keel uses by default.",
+      "options": [
+        "--json"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model models",
+      "summary": "Ask a provider which models it offers.",
+      "options": [],
+      "arguments": [
+        "provider_id"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model remove",
+      "summary": "Remove a provider and, unless --keep-key, its saved key.",
+      "options": [
+        "--keep-key",
+        "--yes",
+        "-y"
+      ],
+      "arguments": [
+        "provider_id"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model setup",
+      "summary": "Show the steps to set up one kind of model, and the commands for it.",
+      "options": [],
+      "arguments": [
+        "kind"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model test",
+      "summary": "Make one small call to a provider and report what happened.",
+      "options": [
+        "--model",
+        "-m"
+      ],
+      "arguments": [
+        "provider_id"
+      ],
       "feature": null,
       "on_by_default": true
     }
