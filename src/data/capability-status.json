@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "verified_at": "2026-12-22",
-  "commit": "6bc919c671c5",
+  "verified_at": "2026-12-23",
+  "commit": "d83bde644369",
   "tier": "services",
   "capabilities": [
     {
@@ -681,7 +681,7 @@
         },
         {
           "id": "consoles",
-          "name": "CLI console, terminal and chat",
+          "name": "CLI console, terminal, chat and Debug panel",
           "surfaces": {
             "api": "pass",
             "ui": "pass"
