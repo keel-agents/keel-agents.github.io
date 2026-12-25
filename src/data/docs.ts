@@ -33,6 +33,7 @@ export const DOCS: DocPage[] = [
   { slug: "install", title: "Install", summary: "Prerequisites and installing the desktop app on macOS and Windows." },
   { slug: "models", title: "Set up a model", summary: "Connect the built-in model, Ollama, LM Studio or a hosted provider, and fix a failed test." },
   { slug: "editors", title: "Connect your editor", summary: "VS Code with Copilot and Google Antigravity, through Keel's context server." },
+  { slug: "claude", title: "Use Keel in Claude", summary: "Keel's context and connectors in Claude Code and Claude Desktop, and what Claude on the web would need." },
   { slug: "getting-started", title: "Getting started", summary: "From a task to a confirmed brief to an agent working in your editor." },
   { slug: "read-record", title: "The read record", summary: "What Keel records about each read, where it lives, and how to see it." },
   { slug: "architecture", title: "Architecture", summary: "How the pieces fit: the engine, the recording seam, the ledger and the editors." },
