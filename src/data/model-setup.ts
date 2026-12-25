@@ -217,6 +217,17 @@ export const MODEL_FIXES: FixDoc[] = [
     links: [],
   },
   {
+    id: "builtin-cpu",
+    title: "This processor can't run the built-in model's engine",
+    looksLike: "\"can't run on this processor\" or \"Windows Error 0xc000001d\"",
+    steps: [
+      "Windows desktop builds up to December 2026 shipped an engine that needs AVX-512, which most Intel Core and older AMD processors lack. Nothing is wrong with the model or your computer, and there is nothing to install.",
+      "Update Keel to the latest build. Its engine needs only AVX2, which Intel processors have had since 2013 and AMD since 2015.",
+      "Until then, run a model with Ollama or LM Studio and connect it as a local model (see above).",
+    ],
+    links: [],
+  },
+  {
     id: "builtin-failed",
     title: "The built-in model couldn't answer",
     looksLike: "\"Built-in model inference failed\"",
