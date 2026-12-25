@@ -8,6 +8,8 @@
  * (mcp/official.py). OpenTelemetry export: core main 53efdc0, builtin_addons/otel_export, docs/OTEL.md. The desktop app doesn't bundle
  * keel-agents/mcp-catalog, so Keel's own connector programs aren't in the tester build.
  * The diagram is src/components/diagrams/Connectors.astro and carries the same routes.
+ * Dry run: keel-agents/dashboard services/connector_dry_run.py and components/ConnectorDryRunDialog.tsx
+ * (dashboard PR 70, Dec 24); on main for the next build, not in a tester build yet.
  */
 import Docs from "../../layouts/Docs.astro";
 import Status from "../../components/Status.astro";
@@ -97,6 +99,27 @@ const rowFields = [
     goes to Keel's settings file, not the server list. When an older Keel already wrote a token into an editor's
     file, <code>keel mcp sync</code> replaces it with a reference to the environment, and holds back any value it
     can't move safely.
+  </p>
+
+  <h2 id="dry-run">Check a connector with a dry run</h2>
+  <div class="status-line"><Status status="planned" /></div>
+  <p>
+    Once a connector is set up on its card on the Connectors page, <strong>Dry run</strong> on the same card checks
+    that it works and lists every tool it offers. A tool is what MCP calls an endpoint, such as
+    <code>get_issue</code> or <code>create_page</code>. The dry run goes through four steps, and says which one
+    stopped it:
+  </p>
+  <ol>
+    <li><strong>Settings:</strong> the address, token and other required values are filled in.</li>
+    <li><strong>Sign-in:</strong> the service accepts the token, checked with one read, such as Jira's own "who am I".</li>
+    <li><strong>Start:</strong> the connector starts the way your editor starts it, or answers at the address you set.</li>
+    <li><strong>Tools:</strong> it lists each tool with its inputs, and whether it reads or changes data.</li>
+  </ol>
+  <p>
+    It calls none of the tools, so a dry run never creates, changes or posts anything, on LinkedIn or anywhere
+    else. Whether a tool reads or changes data comes from the connector when it says so, and otherwise from the
+    tool's name, so treat it as a guide. LinkedIn has no read-only way to check a token, so its sign-in is
+    checked the first time something is posted.
   </p>
 
   <h2 id="record">What a connector call records</h2>
