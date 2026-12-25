@@ -52,15 +52,18 @@ const NAMES: Record<string, string> = {
   antigravity: "Google Antigravity",
   zed: "Zed",
   jetbrains: "JetBrains IDEs (AI Assistant)",
+  "claude-code": "Claude Code",
+  "claude-desktop": "Claude Desktop",
 };
 
 /**
  * Editors the export knows that the tester build doesn't. The export follows
  * core's main; the tester build is the tagged beta (downloads.json). Zed and
- * JetBrains joined `keel mcp setup` in core PR 35, after v0.1.0-beta.4. Take
- * an id out of this set once a tester build carries it.
+ * JetBrains joined `keel mcp setup` in core PR 35, and Claude Code and Claude
+ * Desktop in core PR 45, after v0.1.0-beta.4. Take an id out of this set once
+ * a tester build carries it.
  */
-export const NEXT_BUILD_EDITORS: ReadonlySet<string> = new Set(["zed", "jetbrains"]);
+export const NEXT_BUILD_EDITORS: ReadonlySet<string> = new Set(["zed", "jetbrains", "claude-code", "claude-desktop"]);
 
 export const COMMANDS: KeelCommand[] = docs.commands as KeelCommand[];
 

@@ -1,0 +1,134 @@
+---
+/*
+ * Checked against keel-agents/core PR 45 (Dec 25): agentic-cli/src/agentic_cli/context/editors.py
+ * (claude-code and claude-desktop targets, hub_target, connector_entries), mcp/hub.py
+ * (`keel mcp hub`: ready connectors, <connector>__<tool> names, saved tool lists, recording) and
+ * commands/mcp.py (`keel mcp setup --hub`, `keel mcp hub --list`). Files and entries come from
+ * keel-docs.json through src/data/editors.ts. Claude on the web: `keel mcp serve` and
+ * `keel mcp hub` speak only standard input and output (serve_stdio, stdio_server); nothing in
+ * Keel listens on a network address.
+ */
+import Docs from "../../layouts/Docs.astro";
+import Status from "../../components/Status.astro";
+import { EDITOR_TARGETS, ENGINE } from "../../data/editors";
+import { NEXT_BETA } from "../../data/docs";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+const code = EDITOR_TARGETS.find((t) => t.id === "claude-code")!;
+const desktop = EDITOR_TARGETS.find((t) => t.id === "claude-desktop")!;
+const winEngine = ENGINE.windows.replace("%LOCALAPPDATA%", "C:\\Users\\YOU\\AppData\\Local");
+const hubArgs = (client: string) => ["cli", "mcp", "hub", "--client", client];
+const desktopByHand = JSON.stringify({
+  mcpServers: {
+    keel: { ...desktop.entry, command: winEngine },
+    "keel-hub": { ...desktop.entry, command: winEngine, args: hubArgs("claude-desktop") },
+  },
+}, null, 2);
+const codeByHand = [
+  `$k = "${ENGINE.windows.replace("%LOCALAPPDATA%", "$env:LOCALAPPDATA")}"`,
+  `claude mcp add --scope user -e PYTHONUTF8=1 keel -- $k cli mcp serve --client claude-code`,
+  `claude mcp add --scope user -e PYTHONUTF8=1 keel-hub -- $k cli mcp hub --client claude-code`,
+].join("\n");
+const files = [
+  ["Claude Code", code.userFile, code.workspaceFile],
+  ["Claude Desktop, macOS", desktop.userFile, ""],
+  ["Claude Desktop, Windows", "%APPDATA%\\Claude\\claude_desktop_config.json", ""],
+  ["Claude Desktop, Linux", ".config/Claude/claude_desktop_config.json", ""],
+];
+---
+<Docs slug="claude" title="Use Keel in Claude" description="Give Claude Code and Claude Desktop Keel's context and every connector you set up in Keel, with two entries, and what Claude on the web would need.">
+  <p class="lede">
+    Claude Code and Claude Desktop reach Keel the way other editors do: they start Keel on your computer and talk
+    to it over standard input and output. Two entries give Claude Keel's context and every connector you set up in
+    Keel. Claude on the web and on your phone can't reach Keel today, because Keel runs only on your computer.
+  </p>
+
+  <h2 id="two-entries">Two entries: keel and keel-hub</h2>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <ul>
+    <li><strong><code>keel</code></strong> is the context server, <code>keel mcp serve</code>: briefs, context and
+      skills, as in <a href={`${base}docs/editors/`}>Connect your editor</a>.</li>
+    <li><strong><code>keel-hub</code></strong> is <code>keel mcp hub</code>: the tools of every connector that is
+      ready in Keel, behind one entry. A tool is named after its connector, such as
+      <code>jira__get_issue</code> or <code>github__list_my_prs</code>.</li>
+  </ul>
+  <p>
+    A connector is ready when it is in your Keel and its account is set up: use <strong>Set up</strong> on its
+    card on the Connectors page, then <a href={`${base}docs/mcp/#dry-run`}>Dry run</a> to check it. Its tokens stay
+    in Keel; neither entry holds one, so Claude's settings never see them. Every call Claude makes through the hub
+    goes to <a href={`${base}docs/read-record/`}>the read record</a>, like any other connector call.
+  </p>
+
+  <h2 id="setup">Set them up with one command</h2>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>From a terminal inside Keel, or any terminal once the <code>keel</code> command is on your path:</p>
+  <pre><code>keel mcp setup claude-code --hub
+keel mcp setup claude-desktop --hub</code></pre>
+  <p>
+    Then restart Claude Code, or quit and reopen Claude Desktop. In Claude Code, <code>/mcp</code> lists
+    <code>keel</code> and <code>keel-hub</code>. <code>keel mcp setup --hub</code> with no client named sets up
+    every editor Keel finds, Claude included once it has run on your computer.
+  </p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Client</th><th>File it writes</th><th>One repository (<code>--workspace</code>)</th></tr></thead>
+      <tbody>
+        {files.map(([name, user, ws]) => (
+          <tr><td>{name}</td><td><code>{user}</code></td><td>{ws ? <code>{ws}</code> : "the same file"}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="notice small">
+    Claude Code asks once before it starts a repository's own servers. Claude Desktop has one list for every
+    project, and the Microsoft Store version keeps its file in its own folder, which Keel finds.
+  </p>
+  <ul>
+    <li><code>keel mcp hub --list</code> shows which connectors the hub serves, with their tool counts, and why any
+      other is left out.</li>
+    <li><code>--connector jira --connector github</code> with <code>--hub</code> limits the hub to those two.</li>
+    <li>The hub replaces the <code>keel-github</code>-style entries that <code>keel mcp setup --connector</code>
+      wrote before. <code>--remove</code> takes both entries out again.</li>
+  </ul>
+
+  <h2 id="by-hand">Adding them by hand</h2>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    Claude Code, in PowerShell on Windows, if you kept the default install folder:
+  </p>
+  <pre><code>{codeByHand}</code></pre>
+  <p>
+    Claude Desktop: open its settings, then Developer, then Edit Config, and add the two entries under
+    <code>mcpServers</code>. On Windows, put your user name in place of YOU; each backslash is written twice, as
+    the file needs. On macOS the engine is <code>{ENGINE.mac}</code>.
+  </p>
+  <pre><code>{desktopByHand}</code></pre>
+
+  <h2 id="web">Claude on the web and on your phone</h2>
+  <p>
+    Claude on the web and the Claude apps for phones can't use Keel's connectors yet, and adding a custom connector
+    won't change that. A custom connector there is an MCP server that Claude reaches over the internet, from
+    Anthropic's side, at a public HTTPS address. Keel has no such address. Both of its servers run on your computer
+    and talk only to the program that started them, and nothing in Keel listens on a network port.
+  </p>
+  <p>Reaching Keel from the web would take three things that Keel doesn't have yet:</p>
+  <ol>
+    <li><strong>A hosted hub:</strong> the hub served at a public HTTPS address, over Streamable HTTP, by a server you
+      or your team run.</li>
+    <li><strong>Sign-in:</strong> OAuth on that address, so only you can call your connectors. Without it, anyone
+      who found the address could act with your Jira or GitHub tokens.</li>
+    <li><strong>Tokens kept on that server:</strong> the hosted hub would hold the tokens that Keel now keeps on your
+      computer, and would need its own review of how it stores and refreshes them.</li>
+  </ol>
+  <p class="notice small">
+    Don't point a tunnel or port-forwarding service at Keel to get there. Keel's connectors carry your tokens and
+    have no sign-in of their own, so a public address would let anyone use them.
+  </p>
+  <p>
+    Until then, use Claude Code or Claude Desktop on the computer where Keel runs. Some products offer their own
+    connectors for Claude on the web. They sign you in themselves, don't use the
+    tokens you set up in Keel, and their calls aren't in Keel's read record. Everything planned is on
+    <a href={`${base}docs/whats-next/`}>What's next</a>.
+  </p>
+</Docs>

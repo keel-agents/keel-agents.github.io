@@ -2139,6 +2139,21 @@
       "on_by_default": true
     },
     {
+      "path": "mcp hub",
+      "summary": "Serve every connector's tools to an editor over stdio, through one entry.",
+      "options": [
+        "--client",
+        "--connector",
+        "--list",
+        "--refresh",
+        "--workspace",
+        "-c"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
       "path": "mcp import",
       "summary": "Import MCP servers from an existing IDE configuration.",
       "options": [
@@ -2274,12 +2289,13 @@
     },
     {
       "path": "mcp setup",
-      "summary": "Connect VS Code (Copilot), Antigravity, Zed and JetBrains to Keel's context server.",
+      "summary": "Connect VS Code (Copilot), Antigravity, Zed, JetBrains, Claude Code and Claude Desktop to Keel's context server.",
       "options": [
         "--check",
         "--connector",
         "--dry-run",
         "--engine",
+        "--hub",
         "--remove",
         "--workspace",
         "-c",
@@ -2556,6 +2572,51 @@
         }
       },
       "manual": true
+    },
+    {
+      "id": "claude-code",
+      "label": "Claude Code",
+      "user_file": ".claude.json",
+      "workspace_file": ".mcp.json",
+      "key": "mcpServers",
+      "note": "Claude Code asks once before it starts this project's servers.",
+      "entry": {
+        "type": "stdio",
+        "command": "/Applications/Keel.app/Contents/Resources/backend/keel-backend/keel-backend",
+        "args": [
+          "cli",
+          "mcp",
+          "serve",
+          "--client",
+          "claude-code"
+        ],
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONIOENCODING": "utf-8"
+        }
+      }
+    },
+    {
+      "id": "claude-desktop",
+      "label": "Claude Desktop",
+      "user_file": "Library/Application Support/Claude/claude_desktop_config.json",
+      "workspace_file": "",
+      "key": "mcpServers",
+      "note": "Claude Desktop has one list for every project, so this entry records calls against this folder's session wherever you use it. Quit and reopen Claude Desktop to load it.",
+      "entry": {
+        "command": "/Applications/Keel.app/Contents/Resources/backend/keel-backend/keel-backend",
+        "args": [
+          "cli",
+          "mcp",
+          "serve",
+          "--client",
+          "claude-desktop"
+        ],
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONIOENCODING": "utf-8"
+        }
+      }
     }
   ],
   "engine": {

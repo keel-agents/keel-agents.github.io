@@ -17,7 +17,8 @@ const macFull = `${ENGINE.mac} cli mcp setup --check`;
 // PowerShell spelling of the default Windows engine path.
 const winFull = `& "${ENGINE.windows.replace("%LOCALAPPDATA%", "$env:LOCALAPPDATA")}" cli mcp setup --check`;
 const today = EDITOR_TARGETS.filter((t) => !t.nextBuild);
-const next = EDITOR_TARGETS.filter((t) => t.nextBuild);
+// Claude Code and Claude Desktop have a page of their own (docs/claude).
+const next = EDITOR_TARGETS.filter((t) => t.nextBuild && !t.id.startsWith("claude"));
 const vscode = EDITOR_TARGETS.find((t) => t.id === "vscode")!;
 const vscodeEntry = JSON.stringify({ [vscode.key]: { keel: vscode.entry } }, null, 2);
 const tools = [
@@ -107,6 +108,11 @@ const tools = [
     <code>env</code> settings keep the engine's output in UTF-8 on Windows.
   </p>
   <pre><code>{vscodeEntry}</code></pre>
+
+  <p class="notice small">
+    Claude Code and Claude Desktop are set up the same way from {NEXT_BETA}. See
+    <a href={`${base}docs/claude/`}>Use Keel in Claude</a>.
+  </p>
 
   <h2 id="zed-jetbrains">Zed and JetBrains</h2>
   <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>

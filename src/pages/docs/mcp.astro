@@ -14,6 +14,7 @@
 import Docs from "../../layouts/Docs.astro";
 import Status from "../../components/Status.astro";
 import Connectors from "../../components/diagrams/Connectors.astro";
+import { NEXT_BETA } from "../../data/docs";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
@@ -69,6 +70,16 @@ const rowFields = [
     connector. It writes an entry that calls the launcher, and nothing else.
   </p>
 
+  <h2 id="hub">One entry for every connector</h2>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
+  <p>
+    <code>keel mcp hub</code> serves the tools of every connector that is ready, named after their connector, such
+    as <code>github__list_my_prs</code>, behind one <code>keel-hub</code> entry in place of one entry per
+    connector. It starts each connector the first time it is needed and records every call as
+    <code>keel mcp run</code> does. <code>keel mcp setup --hub</code> writes it beside the <code>keel</code> entry.
+    See <a href={`${base}docs/claude/`}>Use Keel in Claude</a> for Claude Code and Claude Desktop.
+  </p>
+
   <h2 id="vendors">Vendors' own servers</h2>
   <div class="status-line"><Status status="available" /></div>
   <p>
@@ -102,7 +113,7 @@ const rowFields = [
   </p>
 
   <h2 id="dry-run">Check a connector with a dry run</h2>
-  <div class="status-line"><Status status="planned" /></div>
+  <div class="status-line"><Status status="planned" release={NEXT_BETA} /></div>
   <p>
     Once a connector is set up on its card on the Connectors page, <strong>Dry run</strong> on the same card checks
     that it works and lists every tool it offers. A tool is what MCP calls an endpoint, such as
