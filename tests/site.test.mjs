@@ -481,7 +481,7 @@ test("the model set-up page has a section for every kind and every fix the app l
   const html = read(closed, "docs/models/index.html");
   for (const id of ["builtin", "local", "lm-studio", "anthropic", "openai", "google-ai-studio", "vertex-ai",
     "openai-compatible", "huggingface", "runtime-not-running", "model-not-pulled", "wrong-address", "no-model",
-    "builtin-not-downloaded", "builtin-runtime-missing", "builtin-failed", "no-key", "key-refused", "model-unknown",
+    "builtin-not-downloaded", "builtin-runtime-missing", "builtin-cpu", "builtin-failed", "no-key", "key-refused", "model-unknown",
     "no-base-url", "timeout", "unreachable", "vertex", "unknown", "debug"]) {
     assert.match(html, new RegExp(`id="${id}"`), id);
   }
