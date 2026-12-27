@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "channel": "nightly",
-  "reported_at": "2026-12-25",
-  "commit": "d5ccc2c",
+  "reported_at": "2026-12-27",
+  "commit": "da2c9a5",
   "platforms": [
     {
       "id": "mac",
@@ -20,9 +20,9 @@
       "build": "pass",
       "checks": "pass",
       "ui": "pass",
-      "cold_start_ms": 1444,
-      "navigation_p50_ms": 3,
-      "slowest_page_ms": 395
+      "cold_start_ms": 1868,
+      "navigation_p50_ms": 4,
+      "slowest_page_ms": 671
     }
   ]
 }
