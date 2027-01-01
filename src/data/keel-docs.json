@@ -143,6 +143,11 @@
       "on_by_default": true
     },
     {
+      "name": "profile",
+      "feature": null,
+      "on_by_default": true
+    },
+    {
       "name": "project",
       "feature": null,
       "on_by_default": true
@@ -151,6 +156,11 @@
       "name": "retriever",
       "feature": "agent_builder",
       "on_by_default": false
+    },
+    {
+      "name": "secrets",
+      "feature": null,
+      "on_by_default": true
     },
     {
       "name": "skill",
@@ -2392,6 +2402,67 @@
       "on_by_default": true
     },
     {
+      "path": "model builtin-files",
+      "summary": "List a model's GGUF files, their sizes and its licence.",
+      "options": [],
+      "arguments": [
+        "repo"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model builtin-reset",
+      "summary": "Go back to Keel's default built-in model.",
+      "options": [
+        "--delete"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model builtin-search",
+      "summary": "Search Hugging Face for GGUF models to run in the built-in slot.",
+      "options": [],
+      "arguments": [
+        "query"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model builtin-server",
+      "summary": "Show (or stop) the local server Keel runs so agents can use the built-in model.",
+      "options": [
+        "--stop"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model builtin-suggestions",
+      "summary": "Models Keel suggests for the built-in slot (only tested ones by default).",
+      "options": [
+        "--all"
+      ],
+      "arguments": [],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model builtin-use",
+      "summary": "Download a GGUF model, check it, and run it in the built-in slot if it passes.",
+      "options": [],
+      "arguments": [
+        "repo",
+        "file"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
       "path": "model default",
       "summary": "Choose which provider and model Keel uses by default.",
       "options": [
@@ -2472,6 +2543,16 @@
         "--model",
         "-m"
       ],
+      "arguments": [
+        "provider_id"
+      ],
+      "feature": null,
+      "on_by_default": true
+    },
+    {
+      "path": "model test-tools",
+      "summary": "Check whether the built-in model makes a correct tool call (sets its card's Tools).",
+      "options": [],
       "arguments": [
         "provider_id"
       ],
