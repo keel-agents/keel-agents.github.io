@@ -175,6 +175,9 @@ test("fully configured, the contact form posts to its endpoint and the privacy p
   const html = read(contactOpen, "contact/index.html");
   assert.match(html, /<form[^>]+method="post"[^>]+action="https:\/\/forms\.example\.test\/f\/contact"/);
   assert.match(html, /name="email"[^>]*required/);
+  // A name is required too, so every reply can greet the person.
+  assert.match(html, /name="name"[^>]*required/);
+  assert.ok(!/Your name <span class="hint">\(optional\)/.test(html));
   assert.match(html, /name="message"[^>]*required/);
   for (const name of ["name", "topic", "_gotcha", "_subject"]) assert.match(html, new RegExp(`name="${name}"`), name);
   // The waitlist is a separate switch and stays closed.
@@ -183,6 +186,7 @@ test("fully configured, the contact form posts to its endpoint and the privacy p
   assert.match(privacy, /data-privacy-contact/);
   for (const thing of ["your email", "your name", "topic", "message"]) assert.ok(privacy.includes(thing), thing);
   assert.ok(!privacy.includes("waitlist form"), "waitlist wording only when the waitlist is open");
+  assert.ok(!privacy.includes("your name if you give it"), "the name is no longer optional");
   assert.match(privacy, /mailto:hello@example\.test/);
 });
 
