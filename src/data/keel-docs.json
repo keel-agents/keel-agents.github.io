@@ -784,6 +784,43 @@
       "on_by_default": true
     },
     {
+      "path": "context handoff show",
+      "summary": "Show the latest handoff for a project.",
+      "options": [
+        "--all",
+        "--json",
+        "--limit",
+        "--workspace",
+        "-w"
+      ],
+      "arguments": [
+        "project"
+      ],
+      "feature": "context_builder",
+      "on_by_default": true
+    },
+    {
+      "path": "context handoff write",
+      "summary": "Save a handoff: summary, plan and next steps.",
+      "options": [
+        "--file",
+        "--next",
+        "--plan",
+        "--product",
+        "--summary",
+        "--workspace",
+        "-f",
+        "-n",
+        "-s",
+        "-w"
+      ],
+      "arguments": [
+        "project"
+      ],
+      "feature": "context_builder",
+      "on_by_default": true
+    },
+    {
       "path": "context intake",
       "summary": "Draft a structured task brief from a prompt and list what an agent would have to guess.",
       "options": [
@@ -1493,6 +1530,34 @@
       "on_by_default": true
     },
     {
+      "path": "eval bars",
+      "summary": "Show or change a config's pass bars. Earlier verdicts are kept as they were.",
+      "options": [
+        "--bar",
+        "--clear",
+        "--max-drop"
+      ],
+      "arguments": [
+        "eval_name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval check",
+      "summary": "Judge a saved run against its config's current bars, without re-running it.",
+      "options": [
+        "--fail-on-gate",
+        "--no-record",
+        "--record"
+      ],
+      "arguments": [
+        "eval_id"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
       "path": "eval compare",
       "summary": "Compare agent-evaluation runs for an eval config.",
       "options": [
@@ -1511,6 +1576,7 @@
       "path": "eval create",
       "summary": "Create a reusable evaluation config (dataset + metrics + framework).",
       "options": [
+        "--bar",
         "--description",
         "--domain",
         "--embedding-model",
@@ -1518,6 +1584,7 @@
         "--framework",
         "--judge",
         "--llm",
+        "--max-drop",
         "--metrics",
         "-d",
         "-f",
@@ -1661,8 +1728,26 @@
       "on_by_default": false
     },
     {
+      "path": "eval framework",
+      "summary": "Show or change one framework's platform settings.",
+      "options": [
+        "--disable",
+        "--embedding-model",
+        "--enable",
+        "--judge-model",
+        "--option",
+        "--reset",
+        "-o"
+      ],
+      "arguments": [
+        "name"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
       "path": "eval frameworks",
-      "summary": "List available evaluation frameworks.",
+      "summary": "List evaluation frameworks, whether each can run here, and its platform defaults.",
       "options": [],
       "arguments": [],
       "feature": "evaluation",
@@ -1808,6 +1893,7 @@
       "options": [
         "--batch-size",
         "--context",
+        "--fail-on-gate",
         "--fallback",
         "--force-response-collection",
         "--model",
@@ -1899,6 +1985,21 @@
       ],
       "arguments": [
         "skill_path"
+      ],
+      "feature": "evaluation",
+      "on_by_default": false
+    },
+    {
+      "path": "eval verdict",
+      "summary": "The verdict history of a config, newest first, and each agent's latest verdict.",
+      "options": [
+        "--agent",
+        "--json",
+        "--limit",
+        "-n"
+      ],
+      "arguments": [
+        "eval_name"
       ],
       "feature": "evaluation",
       "on_by_default": false
@@ -2193,7 +2294,7 @@
     },
     {
       "path": "mcp list",
-      "summary": "List all configured MCP servers.",
+      "summary": "List the MCP servers you added, then Keel's built-in connectors.",
       "options": [
         "--all",
         "--json",
