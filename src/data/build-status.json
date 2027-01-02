@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "channel": "nightly",
-  "reported_at": "2026-12-27",
-  "commit": "6ad2944",
+  "reported_at": "2027-01-02",
+  "commit": "44ada3c",
   "platforms": [
     {
       "id": "mac",
@@ -17,12 +17,12 @@
     {
       "id": "windows",
       "name": "Windows",
-      "build": "fail",
-      "checks": "fail",
-      "ui": "fail",
-      "cold_start_ms": null,
-      "navigation_p50_ms": null,
-      "slowest_page_ms": null
+      "build": "pass",
+      "checks": "pass",
+      "ui": "pass",
+      "cold_start_ms": 1950,
+      "navigation_p50_ms": 4,
+      "slowest_page_ms": 378
     }
   ]
 }
